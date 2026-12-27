@@ -429,7 +429,7 @@
   .srcs a{display:block;padding:5px 0;}
   .msg-acts{align-self:flex-start;margin-top:-4px;}
   .chef-foot{border-top:1px solid var(--line);padding:8px 12px calc(10px + var(--sab));background:var(--paper);}
-  .chef-foot .opts{display:flex;gap:16px;align-items:center;justify-content:space-between;}
+  .chef-foot .opts{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;}
   .chef-foot label{font-size:14px;display:flex;gap:8px;align-items:center;min-height:40px;}
   .chef-foot label input{accent-color:var(--green);width:19px;height:19px;margin:0;}
   .chef-foot form{display:flex;gap:8px;align-items:flex-end;}
@@ -448,6 +448,34 @@
   body.chef-open .stop-read.float{display:none !important;}
   .listen{display:flex;align-items:center;gap:7px;min-height:40px;margin-top:6px;padding:0;background:none;border:0;color:var(--green-dark);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
   @media (max-width:760px),(pointer:coarse){.ask,.chip,.ask-chef,.link,.toc-empty .btn{min-height:44px;}.sn{width:44px !important;height:44px !important;}}
+  body:not(.can-hear) .hands-only{display:none !important;}
+  .timers{position:fixed;z-index:75;top:0;left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:calc(6px + var(--sat)) 12px 6px;background:var(--green-dark);}
+  .timers[hidden]{display:none;}
+  .timers button{flex:none;display:flex;gap:8px;align-items:center;min-height:44px;max-width:75vw;padding:0 16px;border:0;border-radius:999px;background:var(--cream);color:var(--green-dark);font:inherit;font-size:15px;font-weight:600;cursor:pointer;}
+  .timers .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .timers b{font-variant-numeric:tabular-nums;font-size:18px;}
+  .timers .plus{background:none;color:var(--cream);border:1px solid rgba(247,241,230,.45);}
+  body.timing .app{padding-top:calc(74px + var(--sat));}
+  body.timing .chef-panel{top:calc(56px + var(--sat));}
+  body.timing .ch-head{padding-top:12px;}
+  .tdlg{width:min(400px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink);text-align:center;}
+  .tdlg::backdrop{background:rgba(30,24,18,.6);}
+  .tdlg h2{margin:0;font-family:'Playfair Display',serif;font-size:28px;line-height:1.2;overflow-wrap:anywhere;}
+  .tdlg p{margin:8px 0 0;font-size:17px;}
+  .tdlg.ring{background:var(--rust);color:#fff;}
+  .td-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px;}
+  .td-row button{min-height:52px;padding:0 20px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:17px;font-weight:600;cursor:pointer;}
+  .td-row .main{background:var(--green-dark);border-color:var(--green-dark);color:var(--cream);}
+  .ring .td-row .main{background:var(--cream);border-color:var(--cream);color:var(--green-dark);}
+  .td-row.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .td-row .pick{padding:0;font-size:16px;}
+  .td-form{display:grid;gap:10px;margin-top:18px;text-align:start;}
+  .td-form input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px;}
+  .step-timer{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:8px 8px 0 0;padding:0 16px;border-radius:999px;border:0;background:var(--green);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+  .awake{margin:12px 0 0;font-size:15px;line-height:1.45;}
+  .awake label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;}
+  .awake input{width:20px;height:20px;accent-color:var(--green);}
+  .awake summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;}
   .talk{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:var(--green-dark);color:var(--cream);text-align:center;}
   .talk[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
   .talk .chef-face{width:84px;height:84px;}
@@ -643,7 +671,7 @@
   </div>
   <div class="chef-foot">
     <div class="mic-note" id="micNote" role="status" hidden></div>
-    <div class="opts"><label id="webRow" hidden><input type="checkbox" id="webOn"> Look it up online</label><label id="aloudRow" class="aloud-only"><input type="checkbox" id="aloudOn"> Read out loud</label></div>
+    <div class="opts"><label id="webRow" hidden><input type="checkbox" id="webOn"> Look it up online</label><label id="aloudRow" class="aloud-only"><input type="checkbox" id="aloudOn"> Read out loud</label><label id="handsRow" class="aloud-only hands-only"><input type="checkbox" id="handsOn"> Hands-free</label></div>
     <button type="button" class="btn small stop-read" aria-label="Stop reading out loud"><svg class="ico"><use href="#i-stop"/></svg>Stop reading</button>
     <form id="chefForm"><textarea id="chefInput" rows="1" aria-label="Message the Chef" placeholder="Ask the Chef" enterkeyhint="send"></textarea><button type="button" class="mic" aria-label="Talk to the Chef" id="chefMic"><svg class="ico"><use href="#i-mic"/></svg></button><button class="send" id="chefSend" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button></form>
   </div>
@@ -775,6 +803,8 @@
   <button type="button" class="mic" id="talkBtn" aria-label="Start talking"><svg class="ico"><use href="#i-mic"/></svg></button>
   <div class="talk-acts"><button type="button" id="talkType">Type instead</button><button type="button" id="talkCancel">Cancel</button></div>
 </dialog>
+<div class="timers" id="timers" role="group" aria-label="Timers" hidden></div>
+<dialog class="tdlg" id="timerDlg" aria-labelledby="tdTitle"><h2 id="tdTitle"></h2><p id="tdSub"></p><div id="tdBody"></div></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -935,27 +965,29 @@ const STARTER_RECIPES = [
     ]
   },
   {
-    id:"r8-balsamic-brussels", title:"Balsamic Roasted Brussels Sprouts", cuisine:"American / Holiday Side",
+    id:"r8-lemon-crumb-sprouts", title:"Lemon Garlic Brussels Sprouts with Crispy Crumbs", cuisine:"American / Holiday Side",
     tags:["dinner-party","big-batch","vegetarian"], baseServings:14, totalTime:45, difficulty:"Easy",
-    source:"From a Half Baked Harvest recipe, scaled down from the original 22-25 serving batch. Sized for about 14 — roughly a 2/3 portion per head, since people sample a bit of everything rather than a full serving of one dish. Tip: don't overcrowd the baking sheets.",
+    source:"Sized for about 14 as one of several sides at a big dinner. Tips: don't overcrowd the pans, or the sprouts steam. Add the crumbs right before serving so they stay crisp.",
     ingredients:[
-      {name:"fresh Brussels sprouts", amount:3, unit:"lb"},
-      {name:"balsamic glaze", amount:8, unit:"oz", note:"1 standard 8-8.5oz bottle"},
-      {name:"parmesan cheese", amount:4.5, unit:"oz"},
-      {name:"pomegranate arils", amount:1, unit:"cup", note:"about 1 small container"},
-      {name:"olive oil", amount:0.58, unit:"cup", note:"about 9 tbsp"},
-      {name:"garlic powder", amount:1.17, unit:"tbsp", note:"about 1 tbsp + 1/2 tsp"},
-      {name:"salt", amount:null, unit:"to taste"},
-      {name:"black pepper", amount:null, unit:"to taste"}
+      {name:"fresh Brussels sprouts", amount:3.5, unit:"lb"},
+      {name:"olive oil", amount:6, unit:"tbsp", note:"for the sprouts"},
+      {name:"kosher salt", amount:2, unit:"tsp", note:"plus more to taste"},
+      {name:"black pepper", amount:1, unit:"tsp"},
+      {name:"butter", amount:3, unit:"tbsp", note:"for the crumbs"},
+      {name:"panko breadcrumbs", amount:1, unit:"cup"},
+      {name:"garlic", amount:4, unit:"cloves", note:"minced"},
+      {name:"lemons", amount:2, unit:"whole", note:"zest of both, juice of one"},
+      {name:"red pepper flakes", amount:0.5, unit:"tsp", note:"optional"},
+      {name:"parsley", amount:0.25, unit:"cup", note:"chopped"}
     ],
     steps:[
-      {text:"Preheat the oven to 425°F."},
-      {text:"Wash, trim, and halve the Brussels sprouts."},
-      {text:"Toss with olive oil, garlic powder, salt, and pepper."},
-      {text:"Arrange cut-side down on baking sheets without crowding them — at this quantity you'll likely need a few large pans."},
-      {text:"Roast 25-35 minutes until crispy and golden."},
-      {text:"Drizzle with balsamic glaze."},
-      {text:"Finish with parmesan and pomegranate arils."}
+      {text:"Heat the oven to 425°F with two or three large baking sheets inside, so the pans are hot when the sprouts go on."},
+      {text:"Trim the sprouts, halve them and dry them well. Toss with the olive oil, salt and pepper."},
+      {text:"Spread them cut-side down on the hot pans in one layer, with a little space between them."},
+      {text:"Roast 22-28 minutes without stirring, until the cut sides are deep brown and a knife slides into the core. Swap the pans between racks halfway."},
+      {text:"Meanwhile, melt the butter in a skillet over medium heat. Stir in the panko for 3-4 minutes until golden, then add the garlic and pepper flakes for the last 30 seconds."},
+      {text:"Take the crumbs off the heat and stir in the lemon zest and a pinch of salt."},
+      {text:"Toss the hot sprouts with the lemon juice, taste for salt, then top with the crumbs and parsley."}
     ]
   },
   {
@@ -1037,6 +1069,7 @@ SAFETY, NEVER SKIPPED WHEN RELEVANT
 - Take allergies seriously: check every ingredient, including sauces (soy sauce contains wheat and soy), and mention hidden sources. For medical diets, help with the cooking and point to their clinician for limits.
 
 STYLE
+The cookbook has timers. When something needs timing, you can say: tell me "set a timer for 10 minutes". You cannot start one yourself.
 Start with the answer itself, no preamble. The cook may be talking to you by voice with messy hands: read past misheard words, and ask only if the meaning is unclear.
 Warm, direct, calm. No flattery, filler or emoji. Plain text only: no markdown symbols, no headings, no tables. Short paragraphs; numbered lines for steps. Usually 2 to 5 sentences; longer only for lessons and full recipes. For a full recipe give a title, servings, time, an ingredient list with amounts, and numbered steps, so it can be saved to the cookbook.`;
 
@@ -1268,21 +1301,31 @@ const plain = s => String(s || "").replace(/\*\*|__|^#+\s*/gm, "").trim();
 const ALOUD_KEY = "kitchen_table_aloud_v1";
 const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
 const aloud = { on: false, tts: null, off: false, now: null, primed: false, timer: 0 };
+/* Hands-free: when an answer has been read out, listen for the next question. */
+const HANDS_KEY = "kitchen_table_hands_v1", hands = { on: false };
+function handsNext(){
+  if (!hands.on) return;
+  setTimeout(() => {                                     // let the room go quiet first
+    if (!hands.on || state.view !== "chef" || chefJob || aloud.now || document.hidden || $("chefInput").value.trim() || document.querySelector("dialog[open],.modal-bg.open")) return;
+    if (mic.dict || !mic.noSpeech) talkOpen(true);
+  }, 350);
+}
 const canRead = () => !aloud.off && !!(aloud.tts || synth);
 function paintAloud(){
   document.body.classList.toggle("can-read", canRead());
   document.body.classList.toggle("reading", !!aloud.now);
-  $("aloudOn").checked = aloud.on;
+  $("aloudOn").checked = aloud.on; $("handsOn").checked = hands.on = hands.on && aloud.on;
+  document.body.classList.toggle("can-hear", !!mic.dict || !mic.noSpeech);
 }
 async function initAloud(){
-  aloud.on = !!store.get(ALOUD_KEY, false); paintAloud();
+  aloud.on = !!store.get(ALOUD_KEY, false); hands.on = !!store.get(HANDS_KEY, false); paintAloud();
   try{
     const t = window.claude && window.claude.use ? await window.claude.use("tts") : null;
     if (!t) return;
     // Some phones and browsers add a second sound button that must be switched on at every visit.
     // There the device's own voice needs fewer taps.
     if (synth && t.soundButton && await t.soundButton(null).catch(() => false)) return;
-    t.onState(e => { if (e.state === "idle" && aloud.now && aloud.now.tts && (e.reason !== "completed" || aloud.now.ended) && e.reason !== "replaced") readDone(aloud.now); });
+    t.onState(e => { if (e.state === "idle" && aloud.now && aloud.now.tts && (e.reason !== "completed" || aloud.now.ended) && e.reason !== "replaced"){ if (e.reason !== "completed") aloud.now.after = null; readDone(aloud.now); } });
     aloud.tts = t;
   }catch(e){}
   paintAloud();
@@ -1293,7 +1336,7 @@ function primeVoice(){
   aloud.primed = true;
   try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }catch(e){}
 }
-function readDone(s){ if (aloud.now === s){ aloud.now = null; clearTimeout(aloud.timer); paintAloud(); } }
+function readDone(s){ if (aloud.now === s){ aloud.now = null; clearTimeout(aloud.timer); paintAloud(); if (!s.dead && s.after) s.after(); } }
 function readStop(){
   const s = aloud.now; if (!s) return;
   s.dead = true; readDone(s);
@@ -1306,10 +1349,10 @@ function readFail(s, code){
   if (state.view === "chef") micNote(code === "rate_limited" ? "That's all the reading out loud for now. Try again later." : "Reading out loud isn't working here. The answer is still on screen.");
 }
 /* One answer being read. feed() takes the whole text so far and speaks each finished piece. */
-function reader(){
+function reader(after){
   readStop();
   if (!canRead() || mic.on) return { feed(){}, stop(){} };
-  const s = { tts: !!aloud.tts, dead: false, ended: false, left: 0, pos: 0, first: true };
+  const s = { after, tts: !!aloud.tts, dead: false, ended: false, left: 0, pos: 0, first: true };
   const say = text => {
     text = text.replace(/°\s?F\b/g, " degrees Fahrenheit").replace(/°\s?C\b/g, " degrees Celsius").trim();
     if (!text || s.dead) return;
@@ -1346,7 +1389,12 @@ function listenButton(text){
   return b;
 }
 function wireAloud(){
-  $("aloudOn").onchange = e => { aloud.on = e.target.checked; store.set(ALOUD_KEY, aloud.on); if (aloud.on) primeVoice(); else readStop(); };
+  $("aloudOn").onchange = e => { aloud.on = e.target.checked; store.set(ALOUD_KEY, aloud.on); if (aloud.on) primeVoice(); else { store.set(HANDS_KEY, false); readStop(); } paintAloud(); };
+  $("handsOn").onchange = e => {
+    hands.on = e.target.checked; store.set(HANDS_KEY, hands.on);
+    if (hands.on){ aloud.on = true; store.set(ALOUD_KEY, true); primeVoice(); micNote("Hands-free is on. Tap the microphone to start. After each answer, it listens for you. Say “stop” to finish."); }
+    paintAloud();
+  };
   document.querySelectorAll(".stop-read").forEach(b => { b.onclick = readStop; });
   addEventListener("click", primeVoice, true);
   addEventListener("pagehide", () => { if (synth) synth.cancel(); });
@@ -1387,7 +1435,7 @@ function finishMsg(div, m){
   }
   if (/ingredients/i.test(m.content) && m.content.length > 350){
     const b = document.createElement("button"); b.className = "btn small ghost msg-acts"; b.textContent = "Save this to my cookbook";
-    b.onclick = () => { openModal(); $("pasteText").value = m.content; updateImportButton(); };
+    b.onclick = () => { openModal(); $("pasteText").value = m.content; updateImportButton(); formWas = formNow(); };
     div.after(b);
   }
 }
@@ -1414,18 +1462,20 @@ function paintSend(){
   b.setAttribute("aria-label", on ? "Stop the answer" : "Send");
   b.querySelector("use").setAttribute("href", on ? "#i-stop" : "#i-send");
 }
+/* An answer the page gives itself. */
+function chefSays(text){
+  chat.push({ role: "assistant", content: text }); drawChat(); toEnd();
+  if (aloud.on) reader(handsNext).feed(text, true);
+}
 async function sendChef(text){
   text = String(text || "").trim();
   if (!text) return;
   if (chefJob){ const draft = $("chefInput").value; stopChef(); $("chefInput").value = draft; } // a new question replaces the old one
-  const taught = parseTeach(text);
+  const taught = parseTeach(text), timed = timerSays(text);
   chat.push({ role: "user", content: text });
   drawChat(); toEnd();
-  if (taught){
-    const ok = await addRule(taught);
-    chat.push({ role: "assistant", content: ok ? `Noted. I'll follow that from now on: ${taught}` : "I couldn't save that rule just now." });
-    drawChat(); toEnd(); return;
-  }
+  if (timed) return chefSays(timed);
+  if (taught) return chefSays(await addRule(taught) ? `Noted. I'll follow that from now on: ${taught}` : "I couldn't save that rule just now.");
   const mine = chat, job = chefJob = { chat, asked: text, text: "", ctl: new AbortController() };
   paintSend();
   const div = addMsg("assistant", "Thinking…"), box = $("chefScroll"); toEnd();
@@ -1435,7 +1485,7 @@ async function sendChef(text){
   const onScroll = () => { follow = box.scrollHeight - box.scrollTop - box.clientHeight < 60; };
   box.addEventListener("scroll", onScroll, { passive: true });
   const typer = typeInto(div, () => { if (follow && mine === chat) toEnd(); });
-  const voice = job.voice = aloud.on ? reader() : null;
+  const voice = job.voice = aloud.on ? reader(handsNext) : null;
   const slow = setTimeout(() => { if (div.classList.contains("wait")) div.textContent = $("webOn").checked && state.webSearch ? "Looking it up…" : "Still thinking…"; }, 7000);
   job.end = () => { clearTimeout(slow); box.removeEventListener("scroll", onScroll); paintSend(); };
   if (!state.sampleChecked) await sampleInit;
@@ -1494,7 +1544,7 @@ async function initMic(){
       mic.dict = d;
     }
   }catch(e){}
-  mic.checked = true;
+  mic.checked = true; paintAloud();
 }
 function micNote(text){ $("micNote").textContent = text; $("micNote").hidden = !text; }
 function talkSay(title, hint){
@@ -1502,14 +1552,14 @@ function talkSay(title, hint){
   $("talkBtn").classList.toggle("on", mic.live);
   $("talkBtn").setAttribute("aria-label", mic.live ? "Send now" : "Start talking");
 }
-function talkOpen(){
+function talkOpen(auto){
   const draft = $("chefInput").value;
   stopChef(); readStop(); micNote("");                   // so it does not hear the Chef
   $("chefInput").value = draft;
   if (!mic.dict && mic.noSpeech){ useKeyboard(); return; }
   mic.before = $("chefInput").value; $("talkWords").textContent = "";
   if (!$("talk").open) $("talk").showModal();
-  micStart();
+  mic.auto = !!auto; micStart();
 }
 function talkClose(){ micAbort(); if ($("talk").open) $("talk").close(); }
 function useKeyboard(){ talkClose(); micNote(KEYBOARD_MIC); $("chefInput").focus(); }
@@ -1568,11 +1618,12 @@ function micEnd(reason){
   const auto = mic.auto, asked = Date.now() - mic.at > 700; // a person needs longer than this to answer a question
   mic.on = mic.live = mic.auto = false; clearTimeout(mic.timer);
   const text = $("chefInput").value.trim();
+  if (hands.on && /^(ok(ay)?,? )?(stop|cancel|quit|goodbye|bye|that'?s (all|it)|(i'?m|we'?re) done|no thanks?( you)?|never ?mind)[.!]?$/i.test(text)){ $("talkCancel").click(); return; }
   if (reason === "stopped" || reason === "viewer_stopped"){
     if (text && (mic.send || reason === "viewer_stopped")){ $("talk").close(); $("chefForm").requestSubmit(); }
     else talkSay("I didn't hear anything", "Tap the microphone to try again.");
   }
-  else if (reason === "no_gesture" || (auto && reason === "not_granted")) talkSay("You're all set", "Tap the microphone and talk.");
+  else if (reason === "no_gesture" || (auto && reason === "not_granted")) talkSay(hands.on && auto ? "Your turn" : "You're all set", "Tap the microphone and talk.");
   else if (reason === "not_granted" && asked && !mic.dict){
     // either they said no, or they said yes and the page is about to reload
     talkSay("One moment…", "Getting the microphone ready.");
@@ -1585,7 +1636,7 @@ function micEnd(reason){
 function micOff(reason){
   micAsking(null);
   if (mic.dict && reason === "unavailable" && !mic.noSpeech){ mic.dict = null; talkSay("Let's try another way", "Tap the microphone and talk."); return; }
-  mic.dict = null; mic.noSpeech = true;
+  mic.dict = null; mic.noSpeech = true; paintAloud();
   talkSay("The microphone is off here", "Tap it to use the one on your keyboard instead.");
 }
 /* After the reload: straight back into the talk space, listening if the browser lets it. */
@@ -1600,7 +1651,7 @@ function micResume(kept){
   });
 }
 function wireMic(){
-  $("chefMic").onclick = talkOpen;
+  $("chefMic").onclick = () => talkOpen();
   $("heroMic").onclick = () => { openChef(null); talkOpen(); };
   $("talkBtn").onclick = () => { if (mic.live) micStop(true); else if (!mic.dict && mic.noSpeech) useKeyboard(); else micStart(); };
   $("talkType").onclick = () => { talkClose(); $("chefInput").focus(); };
@@ -1609,6 +1660,157 @@ function wireMic(){
   $("chefInput").addEventListener("input", () => micNote(""));
   document.addEventListener("visibilitychange", () => { if (document.hidden && mic.rec && mic.live){ micAbort(); talkSay("Ready when you are", "Tap the microphone and talk."); } });
   micChecked = initMic();
+}
+
+/* ============================================================
+   TIMERS. Kept as end times, so they survive a reload. The page has to be open
+   to ring: a phone that is locked or in another app stays silent.
+   ============================================================ */
+const TIMER_KEY = "kitchen_table_timers_v1";
+let timers = (store.get(TIMER_KEY, []) || []).filter(t => t && t.end > Date.now() - 7200000), timerTick = 0, bell = null, bellLoop = 0;
+const NUMBERS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90 };
+/* Every length of time in a text, in seconds. "5-6 minutes" counts as 5: better to check early. */
+function durations(text){
+  const t = text.toLowerCase().replace(/half an? hour/g, "30 minutes").replace(/half a minute/g, "30 seconds").replace(/hour and a half/g, "hour 30 minutes").replace(/minute and a half/g, "minute 30 seconds").replace(/minutes? and a half/g, "minutes 30 seconds")
+    .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g, (m, x, y) => NUMBERS[x] + NUMBERS[y]);
+  const found = [], re = /(\d+(?:\.\d+)?|\b(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety)\b)(?:\s*(?:-|–|—|to)\s*\d+(?:\.\d+)?)?[\s-]*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/g;
+  for (let m; (m = re.exec(t));) found.push(Math.round((NUMBERS[m[1]] || +m[1]) * (m[2][0] === "h" ? 3600 : m[2][0] === "m" ? 60 : 1)));
+  return found.filter(s => s > 0 && s <= 86400);
+}
+function lengthText(s){
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = (n, w) => n ? `${n} ${w}${n === 1 ? "" : "s"}` : "";
+  return [p(h, "hour"), p(m, "minute"), p(x, "second")].filter(Boolean).join(" ") || "0 seconds";
+}
+const timerName = s => lengthText(s).replace(/s\b/g, "") + " timer"; // "5 minute timer"
+function clockText(ms){
+  const s = Math.max(0, Math.ceil(ms / 1000)), two = n => String(n).padStart(2, "0"), h = Math.floor(s / 3600);
+  return (h ? h + ":" + two(Math.floor(s % 3600 / 60)) : Math.floor(s / 60)) + ":" + two(s % 60);
+}
+/* Sound is only allowed after a tap, so get it ready on one. */
+function primeBell(){
+  try{
+    bell = bell || new (window.AudioContext || window.webkitAudioContext)();
+    if (bell.state !== "running") bell.resume().catch(() => {});
+  }catch(e){}
+}
+function ding(){
+  try{ if (navigator.vibrate) navigator.vibrate([250, 120, 250]); }catch(e){}
+  if (!bell || bell.state !== "running") return;
+  [0, .22, .44].forEach((at, i) => {
+    const o = bell.createOscillator(), g = bell.createGain(), t0 = bell.currentTime + at;
+    o.frequency.value = [880, 1100, 1320][i]; o.connect(g); g.connect(bell.destination);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .3);
+    o.start(t0); o.stop(t0 + .32);
+  });
+}
+function addTimer(seconds, label){
+  primeBell();
+  timers.push({ id: "t" + Date.now() + Math.floor(Math.random() * 1000), label: (label || timerName(seconds)).slice(0, 60), end: Date.now() + seconds * 1000 });
+  timersChanged();
+}
+function timersChanged(){
+  timers.sort((a, b) => a.end - b.end); store.set(TIMER_KEY, timers);
+  $("timers").hidden = !timers.length; document.body.classList.toggle("timing", !!timers.length);
+  $("timers").innerHTML = timers.map(t => `<button type="button" class="tm" data-id="${escapeHtml(t.id)}"><span class="nm">${escapeHtml(t.label)}</span><b></b></button>`).join("") + '<button type="button" class="plus" id="timerPlus" aria-label="Set another timer">+ Timer</button>';
+  $("timers").querySelectorAll(".tm").forEach(b => { b.onclick = () => showTimer(timers.find(t => t.id === b.dataset.id)); });
+  $("timerPlus").onclick = () => newTimer();
+  clearInterval(timerTick); timerTick = timers.length ? setInterval(tickTimers, 500) : 0;
+  tickTimers(); keepAwake();
+}
+function tickTimers(){
+  const now = Date.now();
+  $("timers").querySelectorAll(".tm").forEach((b, i) => { if (timers[i]) b.lastChild.textContent = clockText(timers[i].end - now); });
+  const open = $("timerDlg").open && $("timerDlg").dataset.id, t = timers.find(x => x.id === open);
+  if (t && t.end > now) $("tdSub").textContent = clockText(t.end - now) + " left";
+  const due = timers.find(x => x.end <= now);
+  if (due && !bellLoop) ringTimer(due);
+}
+function timerDialog(id, title, sub, body, ring){
+  const d = $("timerDlg");
+  d.dataset.id = id; d.classList.toggle("ring", !!ring);
+  $("tdTitle").textContent = title; $("tdSub").textContent = sub; $("tdBody").innerHTML = body;
+  if (!d.open) d.showModal();
+}
+function closeTimer(){ $("timerDlg").dataset.id = ""; $("timerDlg").close(); }
+function dropTimer(t){ timers = timers.filter(x => x !== t); timersChanged(); }
+function ringTimer(t){
+  if ($("talk").open) $("talkCancel").click();
+  readStop();
+  const late = Math.floor((Date.now() - t.end) / 60000);
+  timerDialog(t.id, "Time's up", t.label + (late > 0 ? `. It finished ${lengthText(late * 60)} ago.` : ""), '<div class="td-row"><button type="button" class="main" id="tdDone">Done</button><button type="button" id="tdMore">1 more minute</button></div>', true);
+  let n = 0;
+  const stop = () => { clearInterval(bellLoop); bellLoop = 0; };
+  ding(); bellLoop = setInterval(() => { if (++n < 40) ding(); }, 1500);   // a minute of ringing; the message stays
+  $("tdDone").onclick = () => { stop(); closeTimer(); dropTimer(t); };
+  $("tdMore").onclick = () => { stop(); closeTimer(); t.end = Date.now() + 60000; timersChanged(); };
+}
+function showTimer(t){
+  if (!t) return;
+  timerDialog(t.id, t.label, "", '<div class="td-row"><button type="button" class="main" id="tdClose">Close</button><button type="button" id="tdMore">Add 1 minute</button><button type="button" id="tdStop">Cancel timer</button></div>');
+  $("tdClose").onclick = closeTimer;
+  $("tdMore").onclick = () => { t.end += 60000; timersChanged(); };
+  $("tdStop").onclick = () => { closeTimer(); dropTimer(t); };
+  tickTimers();
+}
+function newTimer(label){
+  timerDialog("", "Set a timer", "Keep the cookbook open so it can ring.", `<div class="td-row picks">${[1, 3, 5, 10, 15, 20, 30, 45].map(m => `<button type="button" class="pick" data-m="${m}">${m} min</button>`).join("")}</div>
+    <form class="td-form" id="tdForm"><input id="tdName" aria-label="What it's for" placeholder="What it's for (optional)" autocomplete="off"><input id="tdMin" type="number" inputmode="decimal" min="0.5" max="1440" step="any" aria-label="Minutes" placeholder="Or type the minutes"><div class="td-row" style="margin-top:4px"><button class="main" id="tdStart">Start</button><button type="button" id="tdClose">Cancel</button></div></form>`);
+  $("tdName").value = label || "";
+  const start = m => { if (!(m > 0 && m <= 1440)){ $("tdMin").focus(); return; } const name = $("tdName").value.trim(); closeTimer(); addTimer(Math.round(m * 60), name); };
+  $("tdBody").querySelectorAll(".pick").forEach(b => { b.onclick = () => start(+b.dataset.m); });
+  $("tdForm").onsubmit = e => { e.preventDefault(); start(parseFloat($("tdMin").value)); };
+  $("tdClose").onclick = closeTimer;
+}
+/* "Set a timer for 10 minutes", said or typed to the Chef. Returns the answer, or "" when it is not about a timer. */
+function timerSays(text){
+  const t = text.trim().toLowerCase();
+  if (!/\btimers?\b/.test(t) || t.length > 90) return "";
+  if (/(how (long|much)|time) .*(left|remain|timer)/.test(t)) return timers.length ? timers.map(x => `${x.label}: ${lengthText(Math.max(0, Math.ceil((x.end - Date.now()) / 1000)))} left.`).join(" ") : "No timers are running.";
+  if (/^(please |can you |could you |ok(ay)? )*(cancel|stop|clear|delete|turn off)\b/.test(t)){
+    if (!timers.length) return "No timers are running.";
+    const hit = timers.filter(x => t.includes(x.label.toLowerCase()));
+    if (timers.length > 1 && hit.length !== 1 && !/\ball\b|timers\b/.test(t)) return "More than one timer is running. Tap the one to cancel, or say “cancel all timers”.";
+    const gone = timers.length === 1 || hit.length !== 1 ? timers : hit;
+    timers = timers.filter(x => !gone.includes(x)); timersChanged();
+    return gone.length === 1 ? "Timer cancelled." : "All timers cancelled.";
+  }
+  if (!/^(please |can you |could you |will you |ok(ay)? |chef,? |hey chef,? )*((set|start|put|add|make|give|run)\b|timer\b|(\d|an? \w+[ -]minute|\w+[ -]minute))/.test(t)) return "";
+  const s = durations(t).reduce((a, b) => a + b, 0);
+  if (!s) return "How long? Say something like “set a timer for 10 minutes”.";
+  const name = (text.match(/\bfor (?:the |my )?((?!\d|about|around|an? |half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety)[^.?!,]+?)(?: for .*)?[.?!]?$/i) || [])[1];
+  const label = name ? name[0].toUpperCase() + name.slice(1) : "";
+  addTimer(Math.min(s, 86400), label);
+  return `Timer set for ${lengthText(Math.min(s, 86400))}${label ? ": " + label : ""}.`;
+}
+function wireTimers(){
+  addEventListener("click", () => { if (timers.length) primeBell(); }, true);
+  $("timerDlg").addEventListener("cancel", e => { e.preventDefault(); ($("tdDone") || $("tdClose")).click(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden){ tickTimers(); keepAwake(); } });
+  timersChanged();
+}
+
+/* Keeping the screen on, where the browser lets the page do it. */
+const AWAKE_KEY = "kitchen_table_awake_v1";
+const awake = { on: store.get(AWAKE_KEY, true), lock: null, asking: false, blocked: !navigator.wakeLock };
+async function keepAwake(){
+  const want = awake.on && !awake.blocked && !document.hidden && (state.view !== "cookbook" || timers.length > 0);
+  if (!want){ const l = awake.lock; awake.lock = null; if (l) l.release().catch(() => {}); return; }
+  if (awake.lock || awake.asking) return;
+  awake.asking = true;
+  try{
+    const l = await navigator.wakeLock.request("screen");
+    awake.lock = l; l.addEventListener("release", () => { if (awake.lock === l) awake.lock = null; });
+  }catch(e){ if (!document.hidden) awake.blocked = true; }
+  awake.asking = false; paintAwake();
+}
+function paintAwake(){
+  const box = $("awake"); if (!box) return;
+  if (!awake.blocked){
+    box.innerHTML = `<label><input type="checkbox" id="awakeOn"${awake.on ? " checked" : ""}>Keep my screen on while I cook</label>`;
+    $("awakeOn").onchange = e => { awake.on = e.target.checked; store.set(AWAKE_KEY, awake.on); keepAwake(); };
+  }
+  else if (phone.matches) box.innerHTML = "<details><summary>Keep your screen on</summary>Your browser won't let the cookbook do this, so change it on your phone while you cook. iPhone: Settings, Display &amp; Brightness, Auto-Lock. Android: Settings, Display, Screen timeout.</details>";
+  else box.innerHTML = "";
 }
 
 function setChefRecipe(r){
@@ -1645,6 +1847,7 @@ function route(name){
   document.body.className = document.body.className.replace(/\bv-\w+|\bchef-open\b/g, "").trim();
   document.body.classList.add("v-" + state.view);
   if (state.view !== "chef"){ talkClose(); micNote(""); }
+  keepAwake();
   if (state.view === "chef") document.body.classList.add("chef-open");
   [["tabBook", state.view !== "chef"], ["tabChef", state.view === "chef"]].forEach(([id, on]) => on ? $(id).setAttribute("aria-current", "page") : $(id).removeAttribute("aria-current"));
   if (phone.matches && state.view !== "chef" && was !== state.view + state.currentId) scrollTo(0, state.view === "cookbook" ? listScroll : 0);
@@ -1718,10 +1921,11 @@ function renderRecipeHtml(r, into){
     <div class="r-body">
       <div class="r-chef"><div class="r-chef-top"><svg class="chef-face" aria-hidden="true"><use href="#i-chef"/></svg><span><b>Cook this with the Chef</b>Ask anything about this recipe.</span><button type="button" class="mic" aria-label="Talk to the Chef" id="recipeMic"><svg class="ico"><use href="#i-mic"/></svg></button></div><div class="asks" id="recipeAsks"></div></div>
       <div class="serving-box"><span class="lbl">Serves</span><span class="stepper"><button type="button" data-d="-1" aria-label="Fewer servings">&minus;</button></span><input type="range" min="1" max="${top}" value="${servings}" id="servingSlider" aria-label="Servings"><span class="stepper"><button type="button" data-d="1" aria-label="More servings">+</button></span><span class="count">${servings}</span></div>
+      <div class="awake" id="awake"></div>
       <div class="r-section-title">Ingredients <button type="button" class="link" id="clearChecks">Start over</button></div>
       <ul class="ing-list">${(r.ingredients||[]).map((i,n)=>`<li><label><input type="checkbox" data-i="${n}"${ck.i.includes(n) ? " checked" : ""}><span class="nm">${escapeHtml(i.name)}${i.note ? ` <span class="note">(${escapeHtml(i.note)})</span>` : ""}</span><span class="amt">${escapeHtml(amountText(r, i, servings))}</span></label></li>`).join("")}</ul>
-      <div class="r-section-title">Method</div>
-      <ul class="steps-list">${(r.steps||[]).map((s,n)=>`<li class="step-item${ck.s.includes(n) ? " done" : ""}"><button type="button" class="sn" data-s="${n}" aria-pressed="${ck.s.includes(n)}" aria-label="Step ${n+1} done">${ck.s.includes(n) ? "✓" : n+1}</button><div style="flex:1"><div class="stx">${escapeHtml(s.text)}</div><button type="button" class="ask-chef" data-s="${n}"><svg class="ico"><use href="#i-hat"/></svg> Chef's tip for this step</button><div class="step-tip" aria-live="polite" hidden></div></div></li>`).join("")}</ul>
+      <div class="r-section-title">Method <button type="button" class="link" id="recipeTimer">Set a timer</button></div>
+      <ul class="steps-list">${(r.steps||[]).map((s,n)=>`<li class="step-item${ck.s.includes(n) ? " done" : ""}"><button type="button" class="sn" data-s="${n}" aria-pressed="${ck.s.includes(n)}" aria-label="Step ${n+1} done">${ck.s.includes(n) ? "✓" : n+1}</button><div style="flex:1"><div class="stx">${escapeHtml(s.text)}</div>${[...new Set(durations(s.text))].filter(x => x >= 60).slice(0, 2).map(x => `<button type="button" class="step-timer" data-s="${n}" data-sec="${x}">Start ${timerName(x)}</button>`).join("")}<button type="button" class="ask-chef" data-s="${n}"><svg class="ico"><use href="#i-hat"/></svg> Chef's tip for this step</button><div class="step-tip" aria-live="polite" hidden></div></div></li>`).join("")}</ul>
       ${r.source ? `<div class="r-note">${escapeHtml(r.source)}</div>` : ""}
       <div class="r-tools" style="margin-top:18px"><button type="button" class="btn ghost" id="editBtn">Edit recipe</button><button type="button" class="btn ghost" id="delBtn">Delete</button></div>
     </div>`;
@@ -1742,6 +1946,9 @@ function renderRecipeHtml(r, into){
   }; });
   q("#clearChecks").onclick = () => { delete checks[r.id]; saveChecks(); renderRecipeHtml(r, into); };
   into.querySelectorAll(".ask-chef").forEach(b => { b.onclick = () => { const tip = b.nextElementSibling; tip.hidden = false; b.disabled = true; askChefStepTip(r, +b.dataset.s, tip).finally(() => { b.disabled = false; }); }; });
+  into.querySelectorAll(".step-timer").forEach(b => { b.onclick = () => { addTimer(+b.dataset.sec, `Step ${+b.dataset.s + 1}: ${r.title}`); toast("Timer started. Keep the cookbook open so it can ring."); }; });
+  q("#recipeTimer").onclick = () => newTimer(r.title);
+  paintAwake();
   q("#backBtn").onclick = () => go("cookbook");
   const ra = [["Walk me through it","Walk me through this recipe before I start: what to prep first, and the one step that matters most."],["Swap an ingredient","I'm missing an ingredient for this. Which ones can I swap, and with what?"],["Ask something else",""]];
   q("#recipeAsks").innerHTML = ra.map(a => `<button type="button" class="ask">${escapeHtml(a[0])}</button>`).join("");
@@ -1799,15 +2006,27 @@ function resetModal(){
 function openModal(){
   state.editingId = null;
   resetModal(); resetImport(); showImportStage();
-  $("backToImport").hidden = false;
+  $("backToImport").hidden = false; formWas = formNow();
   $("modalBg").classList.add("open"); document.querySelector("#modalBg .modal").scrollTop = 0;
 }
 function openEdit(r){
   resetModal(); resetImport();
   state.editingId = r.id;
   showFormStage(Object.assign({}, r, { _edit: true }), true);
-  $("modalTitle").textContent = "Edit recipe"; $("backToImport").hidden = true;
+  $("modalTitle").textContent = "Edit recipe"; $("backToImport").hidden = true; formWas = formNow();
   $("modalBg").classList.add("open"); document.querySelector("#modalBg .modal").scrollTop = 0;
+}
+/* What the form held when it opened; anything different would be lost by Cancel. */
+let formWas = "";
+const formNow = () => JSON.stringify([readForm(), $("pasteText").value.trim(), $("importHint").value.trim(), imp.files.length]);
+function cancelForm(e){
+  const b = e && e.currentTarget && e.currentTarget.id ? e.currentTarget : $("formStage").hidden ? $("importCancel") : $("cancelModal");
+  if (formNow() !== formWas && !b.classList.contains("danger")){
+    b.classList.add("danger"); b.textContent = "Tap again to discard";
+    setTimeout(() => { b.classList.remove("danger"); b.textContent = "Cancel"; }, 4000);
+    return;
+  }
+  b.classList.remove("danger"); b.textContent = "Cancel"; closeModal();
 }
 function closeModal(){
   if (imp.controller){ try{ imp.controller.abort(); }catch(e){} }
@@ -2253,7 +2472,7 @@ function wireImport(){
   $('pasteText').addEventListener('input', updateImportButton);
   $('importGo').addEventListener('click', runImport);
   $('importManual').addEventListener('click', () => showFormStage(null, false));
-  $('importCancel').addEventListener('click', closeModal);
+  $('importCancel').addEventListener('click', cancelForm);
   $('backToImport').addEventListener('click', () => { if (imp.controller) imp.controller.abort(); showImportStage(); });
   $('f-servings').addEventListener('input', () => setServingsFlag(null));
   $('openRules').addEventListener('click', openRules);
@@ -2292,15 +2511,15 @@ function wireControls(){
   input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } });
   $("chefForm").addEventListener("submit", e => { e.preventDefault(); if (chefJob && !input.value.trim()) stopChef(); else send(); });
 
-  $("cancelModal").onclick = closeModal;
+  $("cancelModal").onclick = cancelForm;
   $("saveRecipe").onclick = saveRecipeFromModal;
   $("addIngRow").onclick = () => { $("ingRows").insertAdjacentHTML("beforeend", ingRowHtml()); wireRemovable($("ingRows")); };
   $("addStepRow").onclick = () => { $("stepRows").insertAdjacentHTML("beforeend", stepRowHtml()); wireRemovable($("stepRows")); };
   $("prevBtn").onclick = () => step(-1); $("nextBtn").onclick = () => step(1);
   $("randomBtn").onclick = () => { const o = state.filtered.filter(r => r.id !== state.currentId); if (o.length) go(o[Math.floor(Math.random()*o.length)].id); };
   document.addEventListener("keydown", e => {
-    if ($("talk").open) return;
-    if (e.key === "Escape"){ if (aloud.now){ readStop(); return; } e.preventDefault(); if ($("homeBg").classList.contains("open")) closeHome(); else if ($("rulesBg").classList.contains("open")) closeRules(); else if ($("modalBg").classList.contains("open")) closeModal(); else if (state.view === "chef") $("chefClose").click(); return; }
+    if (document.querySelector("dialog[open]")) return;
+    if (e.key === "Escape"){ if (aloud.now){ readStop(); return; } e.preventDefault(); if ($("homeBg").classList.contains("open")) closeHome(); else if ($("rulesBg").classList.contains("open")) closeRules(); else if ($("modalBg").classList.contains("open")) cancelForm(); else if (state.view === "chef") $("chefClose").click(); return; }
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || state.view === "chef" || document.querySelector(".modal-bg.open") || phone.matches) return;
     if (e.key === "ArrowRight") step(1);
     if (e.key === "ArrowLeft") step(-1);
@@ -2356,7 +2575,7 @@ function keepWork(){
 }
 
 const APP_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAMAAADDpiTIAAAAwFBMVEX/+vD/+u/9+O769er28OX26t7y6try6dXt6d7s5tru483m49bt38/j2MLj2MHd3NHn07/c0Lbcz7bcz7XazbPry67Zy7DR0sbkwrHgvaDGyb3etp2+wrWwtqnjsIrGsKTfrYnaqYXVooHRmnPQl3DPl3HPl3C9oYeVn5HGkHSzjGyydGGnU0ajSjyJkoGgg2N9inuJdltwfm9mdmdicmNqa1huWUZLXk5DVUQ6Tj04RzYrQzEuQC8oQC89MSosJCDb07PvAAATAUlEQVR42u3da1vayhoG4IFEi2Ib3avdKJIuwGVXghACRnLaof//X21ttYAEyeT4zszzfGxJ4MrcmcObgyxBlA7DIQAABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAAAEABAAQAEAAoGAib+k6lmkOekaHsY7RG5im5bhLLwIA2RN6jtltsQNpGabjhQAgZ4JHa9BlGdIdWI8BAMgV3zIYVwzLBwBpzn2nx3Kk5wQAIMGo7/ZaLGdafTcEAKHn+26/zQqlPVhGACDqyW/prIToVgQAIp795TT/SzpODACCJXY6rMR03BgARGp+t8tKTldSAlICWBqsghhLABBj2d9nFWUQAgD9uDqrLLoLAMqe/q+dQAAAqp7+cnYCDKc/b/oBAKh6+kvYCcgDIDZZbTFjAKCWsMdqTD8CAGLDv8FqjREAAKX4HVZzOj4A0Imns9qjewBAZvrfZg2k7QIAjVisoVgAQGH5N2CNRYLloPgAGmx/xgYAoGz/L8koIDoAlzUcFwAaXf+1mwbQ9gCgwfqPzhqP7gNAUwk7jEC6IQA0k8hgJGLEANBI+oxIBgCg4AJwOw4ANDABbNMBoPkAUHsMRii9GADUHQCEHgREBUBpABB6EBAVgMGIRdRBQFAAFiMXBwDUHQAEHgTEBGAwghFzEBARQGwxkrFiAKih93f6GiMare/4AFBhoqXZZcTTNcV6r5xAAHxTY0JEM30AKH3cX/aYQOkvYwAoMaHTZYKl64QAoFrf/+5eMSFGAvoAIpMJGzMCgKLxukzgdD0AKHj6t5jQaVF/eozh9Fe7E6AMIBb99H/tBEiXiAkDCA0mSXohAPAnkKb9Sb9RiCwAv8skSjcAAM727zCpQvadUkQBUHjqs+S6oAcAHMs/jUkXzQOArHlkUsYDgIzzf11OAHoAAJnqPwaTNBSfIycIwGTSxgSA43GZxHEB4OgCUJMZAL2nR6gBCM+Y1DkLAeDD9Jnk6QOAshMAktMAWgDijvwAujEAHIzDFIgDAIcS6SoA0EMAOBCLKRELAA4sATU1AGghAKhWA6ZbESYEgOJ7X6pJOwAAlTsAUl0AHQCxrg4APQaAvTwyhfIIACqPAJTGADIAIk0lAFoEAOpdBiJ5SYgMgL5aAPoA8K4KWMGDwNrppxJWFvqn0wpGp1YIABVfB9S+/Pc5VwUJ6Fcve/lSPgEHAHZS+l8A1v/7mtMiezl93cnX0osUAwDYSdm3Arau3gB8LVBh1r6+7eVL2UPUGQDsTAHKPsHeTt3nnOffy/lmL6dl/8IQALbilX14LzZN9yX/Xr5s9nJR9i/0AKDKOeDnTdNd5d/L1WYvnyWdBRIBUHodeOvc/U/+vfxVSj9CuhpMBEBPPQA9ANiKph4AHQA28Zl6AFgAANUtAkQA4AHAnyxVBLAEgAqvBAgAwAWAP7FUBOAAgNoALAAAAAAAAABQdRKIOcAmLlYBqAOgDoBKICqBAKAQAB8A/iRQEUAIAJvo6gHA5eDt4IYQxQHgljDFATjqAcBNodt5VA/AIwBspfRnQ8kDaEcAUOUskDwAKs+Hy/p0MHkAeDp4N75qAHwA2E1XLQDdBAB2Y6kFwAKAaq8HUQfgAcC7lPyiUOIA6LwqlM6LIgcqATATAKh2DCAOwAOAimtBtAH0EgCo+HoAbQCPAJAWQxUARgIAaVmqAmAJAJV3AZQBUOoAaAFw1QCwBIBDxaCuCgC6CQBUPwsgDGAJAIdjyg/ATADgcKIz2QGcRQBQR0GYKoCWlwDAh7HkBmAlAHBkJWDIDMCIAeBYyvkTwjQBaH4CAEfjyAvASQCgprUgSQBmAgB1CaAIgGL70wQQD2QEMIgBILOAvnwAaLY/UQDFBZAD0KfZ/lQBJFFPLgBU258sgCTqywSgHyUAwF0UbssCoG3RPcqEASReRw4AHS8BgFwJ+zIA6IcJANQ+DJABQLn7FwBA7mGACgDS3b8IAJLI0sUFoFtRAgCFZwKWJiYA3QrpH10BACRJYGriAdDMUIRjKwSAFwJtsQC0zUCMIysIAO5HBj5vmu4qP4CrzV4+8225FOW4CgOA83bhi9xNd4DROd+WHgA0C0DbNN1JfgCnm71oACAUgE0XUOgqzp+pxAUDALEAaK/j91+F3j6mv04Dr9oAIBiA5z7g6uvXq88FbzJvf37Zyzn3dgDQPIBGAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC7cT8JFRcASo5zLlQcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtQAE7kv+/VZRbkrL379+aAAAlWTxvaLc/Sgrc7GOKAD8zggA1AZQXhcAAGICGAGA2gBK6wIAQFAAIwBQG0BZXQAAiApgDABqA/h+DwBqAxgDgNoAhgCgNoByugAAEBfACADUBlDKShAABAYwBgC1AQwBQG0AZXQBACAygBEAqA2ghGkgAAgNYAwAagMYAoDaAIqPAQAgNoAxAKgNYAgA8gAYTRar1WIyyjsG2PPV8/ZzGwCEBDBc/HzNYphrDFi9bb8CAAEB3K1//klwxz8GTLa2X08AQDQA8587mfOOAYvd7RcAIBaA4Xq3AddDzjHg/fYAIBaAdyfw8ynMdz1g9X77FQCIBGD0cy/Z1wIvzbi/PQCIBGCy34ATnknAfH/7BwAQCMBivwEXPJOAVcr2ACAQgJQGXPEsBNO2BwCBAKz3G3DNsxBM2x4AVOkBngGgByCapzrmAM+TAAAQHEChVcD3UdoqYJ4RwAIACAAY7g3ia54LQj/2JwGZS4EAQAHAd/t9A9p8l4Qf8pYBAKDS+N9z1oL5biTYrwRkvyL8BAAkAOwOAlwDwO/rQet814J+rACgwgQcrbi5oL+efOfLr3sC5pvt5xw3hAQAUGEirma0F6v1erWwh99587stH35v/8B1S1gEAFWGvy3rvjk8AYAqM6YO4B4AKo1dD4D8TwfYAFBpJvUAGAEA0SzqAZD/8ZAJANAoBTYFYA4ARCpBDb019AkA6BQCmlgGhABQbUa0AYi2ChQPAPF1IABUnTltABMAkGMZkBfAAgAqTkC7EuQDQNUhDUC4KYCAACaUAdgAIEkxeKhGHVBEAD5lAE8AUHniEWEAMQBIMgkYKjIFEBHAE10ACwCoISFdACEA1JE7qgDuEwCQZSE4VGMRKCaAgCqAAADqiU0TgIgjgJgAuMaA0cTOC+CB7z3RcwCoKRHHaz+DX8/2cj9PMvox+fV8cMBBIAIAcrWg8frt8U5eAIu3LW2Jq0DCAsh8PWDzlP+Kq4I8WvG/GeAJAOpLxi59vP2IP0cJeftV8T9tiaeAwgLIOA2c5HtLyCrP26HmAFDnNHCUA0DGmcB8nef1YPcxANDrAoZ77/o6RmA4X+d7TbigHYCwAMJRjs78OIH95s84CbyPAIBiFzCKUl76uzhQGbJX+V8RLGoHIC6AaMy7nvvYgL1Yp31yZcvdAYgLIHM9eJ7asM8G5q814pE9mS8OfGgu750gwgOIs5b4x6mdwGsLP+fw/67sH1LXAMQGwHF78Pxnrix+yF0EFB0Ax92hd2v+5uf4Y5F2AgBNJMhe3h8ueNuf48/F3gcAQHse+KsTWHE1/0T2+wCkABBz3eoxzkxgxXUfiKhFYAkAJAHnS8AzEViN+V4RtUoAQIhBIBuBl5uHuB4NniQAIMog8PsWwdXBJcF6NRnxvh5E7AFAeABZLwq9L/um/VWwTXn4TpEVgAwA8j4pOBxP5ovVc2ewXq9Wi/lkPMx3S/giAQDBpgGlviBqngBA4yn9xXF3qkwAJQEQl/yg0FCZCaAkALLeGlD6CCDuTQCSAUjCUgXcq7IAkAdA4o/q7wDuVwkAyCjgTqn2lwVA4pc1CmQsA9/7CQCQSjCuswOQpv3lAVDSTHCk0PxPMgBJeFdXByBR+8sEIIkm9XQAdpQAAM2a4LyODmASJwBANU+V1wDuFnIdMckAJIFd7VUAmYZ/KQEUGgbuFLj8Kz2AAp3A0RmgvUoAQIiZQK6SwPBIB3C/kPFYSQkgiebDsgeAfyZRAgACjQOTclcAti/pgZIVQJJwvh30wwnA/ZO0h0leAEmy4CAw/OA2kPu5xAdJZgBJ/GQXnwDaizgBAOHyv7e5wHxUZAJ4P/Hf7RAABFkHrKLs3cCh8//+z8m/2R0AiCJgNlstHcvsGzrTL2+4z/9/xjcnTDf6puUsV7OZrO0vI4DQW1pmr2PPZlP7gr1GO/92k73974bf9LctL+zpbPZvp2daSy8EANpnveea/beWaz/MnvNw3WYfI3jf/283Pmtf/97L2070vul6EQDQi7+0Bl22k5PpS9vNpqOTrX9sn3y6uPx2c7vf/nfj0e3N5Xl7ew+j112c7O65O7CWuCmUTtu7psHScjl7jX25/5/6p/PLl9zcPufb5aeUze237S9Td2+Yrg8ADSdwzTN2MLdvLfg8EmiMK9rNw5+Nbw9/7Mx0AwBoarK3NLtHmnHypxFn0/FJ9uY/HU83W06OfLhrLkMAqHu692gZrQzn8eY0PjASpA4d9vZWDxn6jpZhPUYAUNup7/azdugX09lOY94e3VC73UEzm15kHTT6bggANUz5nF6LYyy/nu1mOv700cc//Tt9t8E1x5e1eo4PAJXO+SyDcebf2ftMrg8Ial0/7H14zPt9hhMAQEXjvttvMe609xt1Nr3VU9aFt9P9Tz60+b+x1XcjACg9nqmxXDlJadftIvFWwXf/Yyf5vlMzPQAo9+Q3WO5czlKzVSRup/T9H1SAsg0FgnQDIgDwTZ0VyW16686mf/86wU/+nh74wG2hr9VNHwDKaP5BmxXMZHYo9sXuon/3P4t+b3vgA0DRob/Pikd7mOXIg1bCV/c9ACiQxx4rJRdT/vbPXAE6kt4jAOQ9+0tq/pR6UIZcl/blPQ8Aco39rMSMedt/XOa3E54LUAUQmqzUtDmnAQ/tcr/fDAGAI7Gjs5JzwjUNyFsB+mBR6MQAkHnwN1j5ueQBcFnBDzA8AMh2xcdkleQ2e/vfVvMLKI4D9AAsdVZR7Kztb1f1CzpLADg2+RuwypK1HlRKBejQeiAEgA9P/w6rMNnqQWVVgMToBEgBiExWba7rrQAdmAlEAHCg9NNlVWdccwUofTngA0Bq969Vfugz1IPKrgClTkZcAKi/+89WDyq/ApQ+DMQA8G7x32P15Eg96KKmn9ELAGBn+D9jdeW2gQpQ2kNlPgBs8qiz+mI3UAFKuziwBIC3OK0aD/wH9aAHrc7f0XIA4HdMVm8O1YOmpzX/EBMAnhPX3f4H60GXtf8QAouBxgHEA1Z/xs1UgFIuDcSqA4j6DRz21HpQHRWglLuGI7UBNNP+afWgmipA5AQ0CyBuqP2fJ4JNVYD2BcTqAmhk/E+vB90290uanQc0CsBkDcZuqgJEazXIVG3/nXpQvRUgUgIaBGCxZnM6bawC9D6WigCWrOlcN1cBep+legA8rfGj/lYPGjX/SzRPNQBBp/mj/vY+6RaBn9IJ1AIQGYxCXupBU53ETzEipQCYjEYuGqwA0VgKNANgyajk9prMT1mqAyDQGbIXPVAGQA+tnXpVQBUAFto6PY4aAHwNTX2gGuCrACA20NKH0osVAIABgNRFgdoB+G00M6VBgGEAUHsQqBuAgzamtRKoGUCIEtCxclAoNQATLUzsmkC9ADADPJ62LzEA1IDJVYRrBbBE62bJo7QAsATMthSUFQA6gIxZygkANSCKXUCNAFy0LMEuoD4AcRcNS7ALYJgBqL0QqA8AagAku4DaAHhoVZ540gHAVQCaVwTqAhDgKgDfFYFAMgC4EYwzllwAog6alC+dSCoAKAJxx5UKQB8Nypu+TACCFhqUN61AIgCYApKdBtYCAJcB8qQrDwBcBqBbDawFAKqAdKuBdQCI8TBAruixJAAe0Zb58igJAIwAhMeAOgCcoSnz5UwOALgTgPI6oAYAqAJRrgXVAAB3g+eOIQMAXAfIn3YoAQAX7Zg/SwkAYBFIeiFYPQBcCCJ9QahyAAFasUgC4QFgClAorvAABmhE0pMAhimA2pOAqgGEaMNiCQUHgJuBiFcCqgaACwHELwdUDQAPBBRMX3AA+OMQBdMRG4CPFiwaX2gAmANSnwUyzAHVngUyzAGJZyA0ANQBC8cQGUCEF8MUTjsSGABuCC4hnsAAXDRf8bgCA8AigPwyoFoAuBmA/DKgWgB4JID8MuD/QRUdJrQ3UsAAAAAASUVORK5CYII=";
-wireControls(); wireImport(); wireHome(); wireMic(); wireAloud(); resetModal(); setChefRecipe(null); drawChat(); refresh();
+wireControls(); wireImport(); wireHome(); wireMic(); wireAloud(); wireTimers(); resetModal(); setChefRecipe(null); drawChat(); refresh();
 const sampleInit = initSample();
 storageReady = initStorage();
 keepWork();
