@@ -19,7 +19,7 @@ Set up my own copy of the cookbook at https://github.com/mitchelljharbaugh-cell/
 Download it, read its CLAUDE.md, and follow the setup steps there. Create it as a new private artifact in my account, then walk me through putting it on my phone's home screen.
 ```
 
-Then open your link and tap **Add the starter recipes**, or add your own from a screenshot. The first time you use the Chef, Claude asks for permission. Allow it.
+Then open your link and tap **Add Mitch's recipes** to start with a few, or add your own from a screenshot. Yours are listed separately, under **My recipes**. The first time you use the Chef, Claude asks for permission. Allow it.
 
 **No Claude Code?** Download `index.html` and `capabilities.json`, attach both to a chat with Claude, and say: "Make this index.html an artifact exactly as it is, and declare the capabilities in capabilities.json."
 
@@ -54,7 +54,7 @@ Everything is in `index.html`; there is no build step.
 | --- | --- |
 | What the Chef knows and how it teaches | `CHEF_TRAINING` |
 | Lessons and reference cards | `LESSONS`, `REFS` |
-| Starter recipes | `STARTER_RECIPES` |
+| The shared recipes and their heading | `STARTER_RECIPES`, `SHARED_NAME` |
 | Colors | `:root` at the top of the styles |
 
 Opened outside Claude, the cookbook still works, but recipes stay in that one browser and the Chef is off.

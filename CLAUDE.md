@@ -12,7 +12,7 @@ They may not be technical: do the steps yourself, and keep explanations short.
 4. Get it onto their home screen. Setup isn't finished until this is done, because people don't come back to a page buried in their artifacts. Ask which phone they have, then give only that phone's steps from the README, one short list. On an iPhone, start with the Safari or Chrome steps, and offer the chef icon version if they want a nicer icon. Ask them to tell you when the icon opens the cookbook, and help if it doesn't.
 5. Suggest one first thing to do: add a recipe from a screenshot, or ask the Chef what to cook tonight.
 
-Leave the database empty: the page offers the starter recipes itself.
+Leave the database empty: the page offers the shared recipes ("Mitch's recipes") itself. Recipes the person adds go under "My recipes".
 
 ## When changing the page
 
@@ -21,6 +21,6 @@ Leave the database empty: the page offers the starter recipes itself.
 - Keep the localStorage keys and recipe ids: people have data under them.
 - Recipes, Chef answers and links are untrusted text: `escapeHtml` or `textContent`.
 - Keep temperatures in `CHEF_TRAINING` and `REFS` matched to the USDA chart linked in the page.
-- Keep personal recipes and names out of this repository; they belong in each person's own database.
+- The only recipes in this repository are the shared ones in `STARTER_RECIPES`. Everyone else's belong in their own database. An id in that list is what puts a recipe under `SHARED_NAME`.
 - `icon.png` and `APP_ICON` in the page are the same picture; change both.
 - Check at 360px wide, at iPhone size and on desktop.
