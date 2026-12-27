@@ -29,9 +29,9 @@ Do this as part of setup: it's what makes the cookbook feel like an app. The coo
 
 **iPhone**
 
-1. Open your cookbook in Safari.
-2. Tap Share, then **Add to Home Screen**.
-3. Name it **Kitchen Table** and turn **Open as Web App** off. With it on, the icon may open Claude's home page.
+1. Open your cookbook in Safari or Chrome.
+2. Tap Share (in Chrome it's in the address bar), then **Add to Home Screen**.
+3. Name it **Kitchen Table**. If you see **Open as Web App**, turn it off. With it on, the icon may open Claude's home page.
 4. Tap **Add**, then try the icon.
 
 **iPhone, with the chef icon**
