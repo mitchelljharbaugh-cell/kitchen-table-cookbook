@@ -442,6 +442,11 @@
   .r-chef-top .mic{margin-inline-start:auto;}
   .mic.on{background:var(--rust);color:#fff;animation:micPulse 1.4s ease-out infinite;}
   @keyframes micPulse{from{box-shadow:0 0 0 0 rgba(168,74,60,.5);}to{box-shadow:0 0 0 16px rgba(168,74,60,0);}}
+  body:not(.can-read) .aloud-only,body:not(.reading) .stop-read{display:none !important;}
+  .stop-read{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 8px;}
+  .stop-read.float{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:24px;margin:0;z-index:40;box-shadow:0 4px 18px rgba(0,0,0,.28);}
+  body.chef-open .stop-read.float{display:none !important;}
+  .listen{display:flex;align-items:center;gap:7px;min-height:40px;margin-top:6px;padding:0;background:none;border:0;color:var(--green-dark);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
   .mic-note{font-size:15px;line-height:1.4;font-weight:600;color:var(--green-dark);padding:4px 4px 8px;}
   .chef-msg.wait{animation:waitFade 1.3s ease-in-out infinite alternate;}
   @keyframes waitFade{from{opacity:1;}to{opacity:.45;}}
@@ -512,6 +517,7 @@
     #chefClose{display:none;}
     .tabbar{display:grid;grid-template-columns:1fr 1.25fr 1fr;position:fixed;z-index:70;left:0;right:0;bottom:0;height:calc(var(--tab) + var(--sab));padding-bottom:var(--sab);background:var(--paper);border-top:1px solid var(--line);}
     .tabbar button{border:0;background:none;color:var(--ink-soft);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;}
+    .stop-read.float{bottom:calc(86px + var(--sab));}
     .tabbar .ico{width:24px;height:24px;}
     .tabbar [aria-current=page]{color:var(--green-dark);}
     .tabbar .t-chef{align-self:center;height:50px;margin-inline:6px;border-radius:999px;background:var(--rust);color:#fff;flex-direction:row;font-size:15px;gap:8px;}
@@ -536,6 +542,8 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-chef" viewBox="0 0 80 80">
@@ -623,7 +631,8 @@
   </div>
   <div class="chef-foot">
     <div class="mic-note" id="micNote" role="status" hidden></div>
-    <div class="opts"><label id="webRow" hidden><input type="checkbox" id="webOn"> Look it up online, with sources</label></div>
+    <div class="opts"><label id="webRow" hidden><input type="checkbox" id="webOn"> Look it up online</label><label id="aloudRow" class="aloud-only"><input type="checkbox" id="aloudOn"> Read out loud</label></div>
+    <button type="button" class="btn small stop-read" aria-label="Stop reading out loud"><svg class="ico"><use href="#i-stop"/></svg>Stop reading</button>
     <form id="chefForm"><textarea id="chefInput" rows="1" aria-label="Message the Chef" placeholder="Ask the Chef" enterkeyhint="send"></textarea><button type="button" class="mic" aria-label="Talk to the Chef" id="chefMic" aria-pressed="false"><svg class="ico"><use href="#i-mic"/></svg></button><button class="send" id="chefSend" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button></form>
   </div>
 </aside>
@@ -744,6 +753,7 @@
   </div>
 </div>
 
+<button type="button" class="btn small stop-read float" aria-label="Stop reading out loud"><svg class="ico"><use href="#i-stop"/></svg>Stop reading</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1230,15 +1240,110 @@ function typeInto(el, onGrow){
 }
 const plain = s => String(s || "").replace(/\*\*|__|^#+\s*/gm, "").trim();
 
+/* ============================================================
+   READING OUT LOUD. Claude's voice where the app offers it, else the phone's or
+   browser's own. It starts while the answer is still being written.
+   ============================================================ */
+const ALOUD_KEY = "kitchen_table_aloud_v1";
+const synth = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+const aloud = { on: false, tts: null, off: false, now: null, primed: false, timer: 0 };
+const canRead = () => !aloud.off && !!(aloud.tts || synth);
+function paintAloud(){
+  document.body.classList.toggle("can-read", canRead());
+  document.body.classList.toggle("reading", !!aloud.now);
+  $("aloudOn").checked = aloud.on;
+}
+async function initAloud(){
+  aloud.on = !!store.get(ALOUD_KEY, false); paintAloud();
+  try{
+    const t = window.claude && window.claude.use ? await window.claude.use("tts") : null;
+    if (!t) return;
+    // Some phones and browsers add a second sound button that must be switched on at every visit.
+    // There the device's own voice needs fewer taps.
+    if (synth && t.soundButton && await t.soundButton(null).catch(() => false)) return;
+    t.onState(e => { if (e.state === "idle" && aloud.now && aloud.now.tts && (e.reason !== "completed" || aloud.now.ended) && e.reason !== "replaced") readDone(aloud.now); });
+    aloud.tts = t;
+  }catch(e){}
+  paintAloud();
+}
+/* iPhones let a page speak later only if it first spoke during a tap. */
+function primeVoice(){
+  if (aloud.tts || !synth || aloud.primed || !aloud.on) return;
+  aloud.primed = true;
+  try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }catch(e){}
+}
+function readDone(s){ if (aloud.now === s){ aloud.now = null; clearTimeout(aloud.timer); paintAloud(); } }
+function readStop(){
+  const s = aloud.now; if (!s) return;
+  s.dead = true; readDone(s);
+  if (s.tts) aloud.tts.stop().catch(() => {}); else synth.cancel();
+}
+function readFail(s, code){
+  s.dead = true; readDone(s);
+  if (code === "stopped" || code === "busy" || code === "no_gesture") return;
+  if (code === "not_granted" || code === "unavailable"){ aloud.off = true; paintAloud(); }
+  if (state.view === "chef") micNote(code === "rate_limited" ? "That's all the reading out loud for now. Try again later." : "Reading out loud isn't working here. The answer is still on screen.");
+}
+/* One answer being read. feed() takes the whole text so far and speaks each finished piece. */
+function reader(){
+  readStop();
+  if (!canRead() || mic.on) return { feed(){}, stop(){} };
+  const s = { tts: !!aloud.tts, dead: false, ended: false, left: 0, pos: 0, first: true };
+  const say = text => {
+    text = text.replace(/°\s?F\b/g, " degrees Fahrenheit").replace(/°\s?C\b/g, " degrees Celsius").trim();
+    if (!text || s.dead) return;
+    const first = s.first; s.first = false; s.left++;
+    aloud.now = s; paintAloud();
+    const next = () => { s.left--; if (s.ended && !s.left) readDone(s); };
+    if (s.tts){ aloud.tts[first ? "speak" : "add"]([{ text }]).then(next, e => { if (!s.dead) readFail(s, e && e.code); }); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    s.keep = (s.keep || []).concat(u);                    // some browsers drop the events of an unreferenced one
+    u.onstart = () => clearTimeout(aloud.timer);
+    u.onend = () => { if (!s.dead) next(); };
+    u.onerror = () => { if (!s.dead) readFail(s, "failed"); };
+    if (first) aloud.timer = setTimeout(() => { if (!s.dead){ synth.cancel(); readFail(s, "failed"); } }, 6000);
+    synth.speak(u);
+  };
+  return {
+    feed(text, end){
+      while (!s.dead){
+        const rest = text.slice(s.pos), m = rest.match(/^[\s\S]{100,}?(?:[A-Za-z)"”%][.!?](?=\s)|\n)/);
+        if (!m && !end) break;
+        const piece = (m ? m[0] : rest).slice(0, 1800);
+        s.pos += piece.length; say(piece);
+        if (s.pos >= text.length) break;
+      }
+      if (end){ s.ended = true; if (!s.left) readDone(s); }
+    },
+    stop(){ if (aloud.now === s) readStop(); s.dead = true; }
+  };
+}
+function listenButton(text){
+  const b = document.createElement("button"); b.type = "button"; b.className = "listen aloud-only";
+  b.innerHTML = '<svg class="ico"><use href="#i-sound"/></svg>Listen';
+  b.onclick = () => reader().feed(text, true);
+  return b;
+}
+function wireAloud(){
+  $("aloudOn").onchange = e => { aloud.on = e.target.checked; store.set(ALOUD_KEY, aloud.on); if (aloud.on) primeVoice(); else readStop(); };
+  document.querySelectorAll(".stop-read").forEach(b => { b.onclick = readStop; });
+  addEventListener("click", primeVoice, true);
+  addEventListener("pagehide", () => { if (synth) synth.cancel(); });
+  initAloud();
+}
+
 async function askChefStepTip(recipe, idx, el){
   if (!state.sampleReady){ el.textContent = chefErrorCopy({ code: "sampling_disabled" }); return; }
   el.classList.add("loading"); el.textContent = "Thinking…";
-  const typer = typeInto(el);
+  const typer = typeInto(el), voice = aloud.on ? reader() : null;
   try{
     const res = await state.sampleFn(chefBriefing(recipe) + `\n\nThe cook is on step ${idx+1}: "${recipe.steps[idx].text}". In 2 or 3 sentences, coach exactly this step: the cue that shows it is going right, and the mistake to avoid. If it involves meat, fish or eggs reaching doneness, include the temperature.`,
-      { modelTier: "default", effort: "low", onText: u => typer.add(plain(u.text)) });
-    typer.done(plain(res.text) || "No tip came back. Try again.");
-  }catch(e){ typer.done(chefErrorCopy(e)); }
+      { modelTier: "default", effort: "low", onText: u => { const p = plain(u.text); typer.add(p); if (voice) voice.feed(p); } });
+    const tip = plain(res.text);
+    typer.done(tip || "No tip came back. Try again.");
+    if (voice) voice.feed(tip, true);
+    if (tip) el.appendChild(listenButton(tip));
+  }catch(e){ typer.done(chefErrorCopy(e)); if (voice) voice.stop(); }
   el.classList.remove("loading");
 }
 
@@ -1251,6 +1356,7 @@ function addMsg(role, text){
   return d;
 }
 function finishMsg(div, m){
+  div.appendChild(listenButton(m.content));
   const links = (m.sources || []).filter(s => /^https?:\/\//.test(s.url || ""));
   if (links.length){
     const box = document.createElement("div"); box.className = "srcs"; box.textContent = "Sources";
@@ -1290,6 +1396,7 @@ async function sendChef(text){
   const onScroll = () => { follow = box.scrollHeight - box.scrollTop - box.clientHeight < 60; };
   box.addEventListener("scroll", onScroll, { passive: true });
   const typer = typeInto(div, () => { if (follow && mine === chat) toEnd(); });
+  const voice = aloud.on ? reader() : null;
   const slow = setTimeout(() => { if (div.classList.contains("wait")) div.textContent = $("webOn").checked && state.webSearch ? "Looking it up…" : "Still thinking…"; }, 7000);
   if (!state.sampleChecked) await sampleInit;
   try{
@@ -1298,18 +1405,21 @@ async function sendChef(text){
     let turns = chat.slice(-15).map(m => ({ role: m.role, content: m.content }));
     while (turns[0].role !== "user") turns.shift();
     turns[0].content = chefBriefing(byId(state.chefRecipeId)) + "\n\nTHE COOK SAYS:\n" + turns[0].content;
-    const opts = { modelTier: "default", effort: "low", cache: false, onText: u => typer.add(plain(u.text)) };
+    const opts = { modelTier: "default", effort: "low", cache: false, onText: u => { const p = plain(u.text); typer.add(p); if (voice) voice.feed(p); } };
     if (state.webSearch && $("webOn").checked) opts.webSearch = true;
     const res = await state.sampleFn(turns, opts);
     const m = { role: "assistant", content: plain(res.text) || "Nothing came through. Ask me again?" };
     if (res.sources) m.sources = res.sources.map(s => ({ url: s.url, title: s.title }));
     mine.push(m); typer.done(m.content);
-    if (mine === chat) finishMsg(div, m);
+    if (voice) voice.feed(m.content, true);
+    if (mine === chat){ finishMsg(div, m); if (follow) toEnd(); }
   }catch(e){
     if (e && e.text){ // it broke off part-way: keep what came
       const m = { role: "assistant", content: plain(e.text) + "\n\n(That got cut off. Ask me to go on.)" };
-      mine.push(m); typer.done(m.content);
+      mine.push(m); typer.done(m.content); finishMsg(div, m);
+      if (voice) voice.feed(m.content, true);
     } else {
+      if (voice) voice.stop();
       if (mine === chat){ mine.pop(); $("chefInput").value = $("chefInput").value || text; }
       typer.done(chefErrorCopy(e)); div.className = "chef-msg sys";
     }
@@ -1352,6 +1462,7 @@ function heard(said, guess){
 function micTap(){
   if (mic.on) return micStop(true);
   if (chefBusy) return;
+  readStop();                                            // so it does not hear the Chef
   const input = $("chefInput");
   if (!mic.dict && mic.noSpeech){ micNote(KEYBOARD_MIC); input.focus(); return; }
   Object.assign(mic, { on: true, live: false, send: false, guess: "", said: input.value.trim() ? input.value.trim() + " " : "" });
@@ -2062,7 +2173,7 @@ function wireControls(){
   $("tabBook").onclick = () => { if (state.view === "cookbook") scrollTo({ top: 0, behavior: "smooth" }); go("cookbook"); };
   $("tabChef").onclick = $("chefTop").onclick = () => openChef(state.view === "recipe" ? byId(state.currentId) : byId(state.chefRecipeId));
   $("chefClose").onclick = () => go(state.currentId || "cookbook");
-  $("chefNew").onclick = () => { if (chefBusy) return; chat = []; setChefRecipe(null); drawChat(); };
+  $("chefNew").onclick = () => { if (chefBusy) return; readStop(); chat = []; setChefRecipe(null); drawChat(); };
   $("chefRules").onclick = openRules;
   $("heroForm").addEventListener("submit", e => { e.preventDefault(); const v = $("heroInput").value; $("heroInput").value = ""; $("heroInput").blur(); openChef(null, v); });
   asks($("heroAsks"), [["Pick dinner tonight","Help me pick dinner tonight from my cookbook."],["Teach me something","Teach me one useful cooking skill I can practice with a recipe in my cookbook."],["Rescue a dish","Something I'm cooking is going wrong. Ask me what's happening."]]);
@@ -2083,7 +2194,7 @@ function wireControls(){
   $("prevBtn").onclick = () => step(-1); $("nextBtn").onclick = () => step(1);
   $("randomBtn").onclick = () => { const o = state.filtered.filter(r => r.id !== state.currentId); if (o.length) go(o[Math.floor(Math.random()*o.length)].id); };
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape"){ if ($("homeBg").classList.contains("open")) closeHome(); else if ($("rulesBg").classList.contains("open")) closeRules(); else if ($("modalBg").classList.contains("open")) closeModal(); else if (state.view === "chef") $("chefClose").click(); return; }
+    if (e.key === "Escape"){ if (aloud.now){ readStop(); return; } e.preventDefault(); if ($("homeBg").classList.contains("open")) closeHome(); else if ($("rulesBg").classList.contains("open")) closeRules(); else if ($("modalBg").classList.contains("open")) closeModal(); else if (state.view === "chef") $("chefClose").click(); return; }
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || state.view === "chef" || document.querySelector(".modal-bg.open") || phone.matches) return;
     if (e.key === "ArrowRight") step(1);
     if (e.key === "ArrowLeft") step(-1);
@@ -2139,7 +2250,7 @@ function keepWork(){
 }
 
 const APP_ICON = "data:image/png;base64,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";
-wireControls(); wireImport(); wireHome(); wireMic(); resetModal(); setChefRecipe(null); drawChat(); refresh();
+wireControls(); wireImport(); wireHome(); wireMic(); wireAloud(); resetModal(); setChefRecipe(null); drawChat(); refresh();
 const sampleInit = initSample();
 storageReady = initStorage();
 keepWork();
