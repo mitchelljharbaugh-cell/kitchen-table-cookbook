@@ -1,0 +1,11 @@
+{
+  "db": {
+    "rules": [
+      { "path": "recipes", "read": "view", "write": "interact" },
+      { "path": "chef_rules", "read": "view", "write": "interact" }
+    ]
+  },
+  "sample": { "images": true, "webSearch": true },
+  "ui": { "claims": "all" },
+  "user": {}
+}

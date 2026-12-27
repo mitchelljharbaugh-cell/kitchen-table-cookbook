@@ -1,0 +1,60 @@
+# The Kitchen Table
+
+A digital cookbook with an AI cooking teacher, built to run as a Claude artifact and to work well on a phone.
+
+- **Ask the Chef.** Get dinner ideas from your own recipes, fix a dish that's going wrong, swap ingredients, or take a short lesson. The Chef can look things up online and show its sources.
+- **Add recipes from screenshots.** The Chef reads a screenshot, photo or pasted text and fills in the recipe. You check it before it's saved.
+- **Cook from it.** Scale servings, tick off ingredients and steps, and get a tip for any step.
+- **Teach it.** House rules (allergies, equipment, how you like to cook) are followed every time.
+
+## Make your own
+
+You need a Claude account. Your copy is separate from everyone else's: your own recipes, your own rules, and the Chef runs on your own Claude plan.
+
+Paste this into Claude Code (on the web at claude.ai/code, in the desktop app, or in a terminal):
+
+```
+Set up my own copy of the cookbook at https://github.com/mitchelljharbaugh-cell/kitchen-table-cookbook
+
+Download it, read its CLAUDE.md, and follow the setup steps there. Create it as a new private artifact in my account, then walk me through putting it on my phone's home screen.
+```
+
+Then open your link and tap **Add the starter recipes**, or add your own from a screenshot. The first time you use the Chef, Claude asks for permission. Allow it.
+
+**No Claude Code?** Download `index.html` and `capabilities.json`, attach both to a chat with Claude, and say: "Make this index.html an artifact exactly as it is, and declare the capabilities in capabilities.json."
+
+## Put it on your home screen
+
+Do this as part of setup: it's what makes the cookbook feel like an app. The cookbook shows these steps too, under **Put this on your home screen**.
+
+**iPhone**
+
+1. Open your cookbook in Safari.
+2. Tap Share, then **Add to Home Screen**.
+3. Name it **Kitchen Table** and turn **Open as Web App** off. With it on, the icon may open Claude's home page.
+4. Tap **Add**, then try the icon.
+
+**iPhone, with the chef icon**
+
+1. Open your cookbook on your phone, tap **Show me how**, then **iPhone, with the chef icon**. Touch and hold the icon to save it to Photos (it's also `icon.png` here).
+2. Copy your cookbook's link.
+3. In the **Shortcuts** app, tap **+**, add the **Open URLs** action and paste the link.
+4. Open the shortcut's details (the **i** button), then tap **Add to Home Screen**.
+5. Tap the icon, choose **Choose Photo**, pick the saved icon, name it **Kitchen Table** and tap **Add**.
+
+**Android:** in Chrome, tap the three dots, then **Add to Home screen**. Choose **Create shortcut** if asked.
+
+**Mac or Windows:** open the cookbook in the Claude desktop app, then choose **Install as app** from its title menu.
+
+## Change it
+
+Everything is in `index.html`; there is no build step.
+
+| To change | Look for |
+| --- | --- |
+| What the Chef knows and how it teaches | `CHEF_TRAINING` |
+| Lessons and reference cards | `LESSONS`, `REFS` |
+| Starter recipes | `STARTER_RECIPES` |
+| Colors | `:root` at the top of the styles |
+
+Opened outside Claude, the cookbook still works, but recipes stay in that one browser and the Chef is off.
