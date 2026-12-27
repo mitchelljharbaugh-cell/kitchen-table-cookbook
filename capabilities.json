@@ -6,6 +6,8 @@
     ]
   },
   "sample": { "images": true, "webSearch": true },
+  "dictation": {},
+  "speech": {},
   "ui": { "claims": "all" },
   "user": {}
 }
