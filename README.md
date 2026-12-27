@@ -3,7 +3,7 @@
 A digital cookbook with an AI cooking teacher, built to run as a Claude artifact and to work well on a phone.
 
 - **Ask the Chef.** Get dinner ideas from your own recipes, fix a dish that's going wrong, swap ingredients, or take a short lesson. The Chef can look things up online and show its sources.
-- **Talk to it.** Tap the microphone, ask your question, and it sends when you stop talking. Where the browser has no microphone for pages, such as the Claude phone app, it opens the keyboard so you can use the keyboard's own microphone.
+- **Talk to it.** Tap any microphone and a full-screen space opens, already listening. Ask your question, and it sends when you stop talking. Where the browser has no microphone for pages, such as the Claude phone app, it opens the keyboard so you can use the keyboard's own microphone.
 - **Listen to it.** Turn on **Read out loud** and the Chef speaks its answers and step tips while you cook. Or tap **Listen** under any answer.
 - **Add recipes from screenshots.** The Chef reads a screenshot, photo or pasted text and fills in the recipe. You check it before it's saved.
 - **Cook from it.** Scale servings, tick off ingredients and steps, and get a tip for any step.

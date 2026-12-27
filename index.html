@@ -447,6 +447,18 @@
   .stop-read.float{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:24px;margin:0;z-index:40;box-shadow:0 4px 18px rgba(0,0,0,.28);}
   body.chef-open .stop-read.float{display:none !important;}
   .listen{display:flex;align-items:center;gap:7px;min-height:40px;margin-top:6px;padding:0;background:none;border:0;color:var(--green-dark);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+  @media (max-width:760px),(pointer:coarse){.ask,.chip,.ask-chef,.link,.toc-empty .btn{min-height:44px;}.sn{width:44px !important;height:44px !important;}}
+  .talk{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:var(--green-dark);color:var(--cream);text-align:center;}
+  .talk[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+  .talk .chef-face{width:84px;height:84px;}
+  .talk h2{margin:0;font-family:'Playfair Display',serif;font-size:30px;line-height:1.2;}
+  .talk p{margin:0;max-width:32ch;font-size:17px;line-height:1.45;}
+  #talkWords{min-height:4.4em;max-height:30vh;overflow:auto;font-size:21px;font-weight:500;}
+  .talk .mic{width:132px;height:132px;background:var(--cream);color:var(--green-dark);}
+  .talk .mic .ico{width:56px;height:56px;}
+  .talk .mic.on{background:var(--rust);color:#fff;}
+  .talk-acts{display:flex;gap:12px;margin-top:14px;}
+  .talk-acts button{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(247,241,230,.45);background:none;color:inherit;font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
   .mic-note{font-size:15px;line-height:1.4;font-weight:600;color:var(--green-dark);padding:4px 4px 8px;}
   .chef-msg.wait{animation:waitFade 1.3s ease-in-out infinite alternate;}
   @keyframes waitFade{from{opacity:1;}to{opacity:.45;}}
@@ -633,7 +645,7 @@
     <div class="mic-note" id="micNote" role="status" hidden></div>
     <div class="opts"><label id="webRow" hidden><input type="checkbox" id="webOn"> Look it up online</label><label id="aloudRow" class="aloud-only"><input type="checkbox" id="aloudOn"> Read out loud</label></div>
     <button type="button" class="btn small stop-read" aria-label="Stop reading out loud"><svg class="ico"><use href="#i-stop"/></svg>Stop reading</button>
-    <form id="chefForm"><textarea id="chefInput" rows="1" aria-label="Message the Chef" placeholder="Ask the Chef" enterkeyhint="send"></textarea><button type="button" class="mic" aria-label="Talk to the Chef" id="chefMic" aria-pressed="false"><svg class="ico"><use href="#i-mic"/></svg></button><button class="send" id="chefSend" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button></form>
+    <form id="chefForm"><textarea id="chefInput" rows="1" aria-label="Message the Chef" placeholder="Ask the Chef" enterkeyhint="send"></textarea><button type="button" class="mic" aria-label="Talk to the Chef" id="chefMic"><svg class="ico"><use href="#i-mic"/></svg></button><button class="send" id="chefSend" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button></form>
   </div>
 </aside>
 
@@ -754,6 +766,15 @@
 </div>
 
 <button type="button" class="btn small stop-read float" aria-label="Stop reading out loud"><svg class="ico"><use href="#i-stop"/></svg>Stop reading</button>
+<!-- Full-screen space for talking to the Chef -->
+<dialog class="talk" id="talk" aria-labelledby="talkTitle">
+  <svg class="chef-face" aria-hidden="true"><use href="#i-chef"/></svg>
+  <h2 id="talkTitle" aria-live="polite"></h2>
+  <p id="talkHint"></p>
+  <p id="talkWords"></p>
+  <button type="button" class="mic" id="talkBtn" aria-label="Start talking"><svg class="ico"><use href="#i-mic"/></svg></button>
+  <div class="talk-acts"><button type="button" id="talkType">Type instead</button><button type="button" id="talkCancel">Cancel</button></div>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1333,8 +1354,9 @@ function wireAloud(){
 }
 
 async function askChefStepTip(recipe, idx, el){
-  if (!state.sampleReady){ el.textContent = chefErrorCopy({ code: "sampling_disabled" }); return; }
   el.classList.add("loading"); el.textContent = "Thinking…";
+  if (!state.sampleChecked) await sampleInit;
+  if (!state.sampleReady){ el.classList.remove("loading"); el.textContent = chefErrorCopy({ code: "sampling_disabled" }); return; }
   const typer = typeInto(el), voice = aloud.on ? reader() : null;
   try{
     const res = await state.sampleFn(chefBriefing(recipe) + `\n\nThe cook is on step ${idx+1}: "${recipe.steps[idx].text}". In 2 or 3 sentences, coach exactly this step: the cue that shows it is going right, and the mistake to avoid. If it involves meat, fish or eggs reaching doneness, include the temperature.`,
@@ -1347,7 +1369,7 @@ async function askChefStepTip(recipe, idx, el){
   el.classList.remove("loading");
 }
 
-let chat = [], chefBusy = false;                         // chat: {role, content, sources?}
+let chat = [], chefJob = null;                            // chat: {role, content, sources?}
 function addMsg(role, text){
   const d = document.createElement("div");
   d.className = "chef-msg " + (role === "user" ? "me" : role === "sys" ? "sys" : "chef");
@@ -1377,9 +1399,25 @@ function drawChat(){
 }
 function toEnd(){ const s = $("chefScroll"); s.scrollTop = s.scrollHeight; }
 
+/* Ends the answer being written, keeping what has arrived. */
+function stopChef(){
+  const job = chefJob; if (!job) return;
+  chefJob = null; job.end();
+  try{ job.ctl.abort(); }catch(e){}
+  if (job.voice) job.voice.stop();
+  if (job.text) job.chat.push({ role: "assistant", content: job.text + "\n\n(Stopped.)" });
+  else { job.chat.pop(); if (job.chat === chat && !$("chefInput").value) $("chefInput").value = job.asked; }
+  if (job.chat === chat) drawChat();
+}
+function paintSend(){
+  const on = !!chefJob, b = $("chefSend");
+  b.setAttribute("aria-label", on ? "Stop the answer" : "Send");
+  b.querySelector("use").setAttribute("href", on ? "#i-stop" : "#i-send");
+}
 async function sendChef(text){
   text = String(text || "").trim();
-  if (!text || chefBusy) return;
+  if (!text) return;
+  if (chefJob){ const draft = $("chefInput").value; stopChef(); $("chefInput").value = draft; } // a new question replaces the old one
   const taught = parseTeach(text);
   chat.push({ role: "user", content: text });
   drawChat(); toEnd();
@@ -1388,32 +1426,37 @@ async function sendChef(text){
     chat.push({ role: "assistant", content: ok ? `Noted. I'll follow that from now on: ${taught}` : "I couldn't save that rule just now." });
     drawChat(); toEnd(); return;
   }
-  chefBusy = true; $("chefSend").disabled = $("chefMic").disabled = true;
-  const mine = chat, div = addMsg("assistant", "Thinking…"), box = $("chefScroll"); toEnd();
+  const mine = chat, job = chefJob = { chat, asked: text, text: "", ctl: new AbortController() };
+  paintSend();
+  const div = addMsg("assistant", "Thinking…"), box = $("chefScroll"); toEnd();
   div.classList.add("wait"); div.setAttribute("aria-busy", "true");
   // keep the newest words in view, unless the cook has scrolled up to read
   let follow = true;
   const onScroll = () => { follow = box.scrollHeight - box.scrollTop - box.clientHeight < 60; };
   box.addEventListener("scroll", onScroll, { passive: true });
   const typer = typeInto(div, () => { if (follow && mine === chat) toEnd(); });
-  const voice = aloud.on ? reader() : null;
+  const voice = job.voice = aloud.on ? reader() : null;
   const slow = setTimeout(() => { if (div.classList.contains("wait")) div.textContent = $("webOn").checked && state.webSearch ? "Looking it up…" : "Still thinking…"; }, 7000);
+  job.end = () => { clearTimeout(slow); box.removeEventListener("scroll", onScroll); paintSend(); };
   if (!state.sampleChecked) await sampleInit;
+  if (job !== chefJob) return;
   try{
     if (!state.sampleReady) throw { code: "sampling_disabled" };
     // recent turns only, starting on a question; the briefing rides in front of the first
     let turns = chat.slice(-15).map(m => ({ role: m.role, content: m.content }));
     while (turns[0].role !== "user") turns.shift();
     turns[0].content = chefBriefing(byId(state.chefRecipeId)) + "\n\nTHE COOK SAYS:\n" + turns[0].content;
-    const opts = { modelTier: "default", effort: "low", cache: false, onText: u => { const p = plain(u.text); typer.add(p); if (voice) voice.feed(p); } };
+    const opts = { modelTier: "default", effort: "low", cache: false, signal: job.ctl.signal, onText: u => { if (job !== chefJob) return; const p = job.text = plain(u.text); typer.add(p); if (voice) voice.feed(p); } };
     if (state.webSearch && $("webOn").checked) opts.webSearch = true;
     const res = await state.sampleFn(turns, opts);
+    if (job !== chefJob) return;
     const m = { role: "assistant", content: plain(res.text) || "Nothing came through. Ask me again?" };
     if (res.sources) m.sources = res.sources.map(s => ({ url: s.url, title: s.title }));
     mine.push(m); typer.done(m.content);
     if (voice) voice.feed(m.content, true);
     if (mine === chat){ finishMsg(div, m); if (follow) toEnd(); }
   }catch(e){
+    if (job !== chefJob) return;                         // stopped, and already tidied up
     if (e && e.text){ // it broke off part-way: keep what came
       const m = { role: "assistant", content: plain(e.text) + "\n\n(That got cut off. Ask me to go on.)" };
       mine.push(m); typer.done(m.content); finishMsg(div, m);
@@ -1424,54 +1467,84 @@ async function sendChef(text){
       typer.done(chefErrorCopy(e)); div.className = "chef-msg sys";
     }
   }
-  box.removeEventListener("scroll", onScroll);
-  clearTimeout(slow); div.removeAttribute("aria-busy");
-  chefBusy = false; $("chefSend").disabled = $("chefMic").disabled = false;
+  chefJob = null; job.end();
 }
 
 /* ============================================================
-   THE MICROPHONE. One tap to talk; it sends after a pause, so a cook with
-   messy hands never needs a second tap. Uses Claude's dictation where there is
-   one, else the browser's speech recognition, else the phone keyboard's mic.
+   THE MICROPHONE. Every mic button opens one full-screen space that is already
+   listening. It sends after a pause, so a cook with messy hands taps once. Uses
+   Claude's dictation where there is one, else the browser's speech recognition,
+   else the phone keyboard's mic.
    ============================================================ */
 const Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
-const mic = { on: false, send: false, said: "", guess: "", timer: 0, dict: null, rec: null, noSpeech: !Recognizer };
+const mic = { on: false, live: false, send: false, said: "", before: "", timer: 0, dict: null, rec: null, noSpeech: !Recognizer, checked: false, auto: false, at: 0, asking: null };
 const KEYBOARD_MIC = "Tap the microphone on your keyboard, then talk.";
+/* Allowing the microphone makes Claude reload the page. This remembers that
+   someone was about to talk, so the reload lands back in the talk space. */
+const RESUME_KEY = "kitchen_table_talk_v1";
+function micAsking(v){ mic.asking = v; store.set(RESUME_KEY, v); }
+let micChecked = Promise.resolve();
 async function initMic(){
   try{
     const d = window.claude && window.claude.use ? await window.claude.use("dictation") : null;
-    if (!d) return;
-    d.onPartial(e => heard(mic.said, e.text));
-    d.onFinal(e => heard(mic.said + e.text, ""));
-    d.onState(e => { if (e.state === "listening") listening(); else if (e.state === "idle") micEnd(e.reason); });
-    mic.dict = d;
+    if (d){
+      d.onPartial(e => heard(mic.said, e.text));
+      d.onFinal(e => heard(mic.said + e.text, ""));
+      d.onState(e => { if (e.state === "listening") listening(); else if (e.state === "idle") micEnd(e.reason); });
+      mic.dict = d;
+    }
   }catch(e){}
+  mic.checked = true;
 }
 function micNote(text){ $("micNote").textContent = text; $("micNote").hidden = !text; }
-function micPaint(){ $("chefMic").classList.toggle("on", mic.on); $("chefMic").setAttribute("aria-pressed", mic.on); $("chefMic").setAttribute("aria-label", mic.on ? "Finish and send" : "Talk to the Chef"); }
+function talkSay(title, hint){
+  $("talkTitle").textContent = title; $("talkHint").textContent = hint;
+  $("talkBtn").classList.toggle("on", mic.live);
+  $("talkBtn").setAttribute("aria-label", mic.live ? "Send now" : "Start talking");
+}
+function talkOpen(){
+  const draft = $("chefInput").value;
+  stopChef(); readStop(); micNote("");                   // so it does not hear the Chef
+  $("chefInput").value = draft;
+  if (!mic.dict && mic.noSpeech){ useKeyboard(); return; }
+  mic.before = $("chefInput").value; $("talkWords").textContent = "";
+  if (!$("talk").open) $("talk").showModal();
+  micStart();
+}
+function talkClose(){ micAbort(); if ($("talk").open) $("talk").close(); }
+function useKeyboard(){ talkClose(); micNote(KEYBOARD_MIC); $("chefInput").focus(); }
 function micWait(ms, send){ clearTimeout(mic.timer); mic.timer = setTimeout(() => micStop(send), ms); }
-function listening(){ if (!mic.on || mic.live) return; mic.live = true; micNote("Listening. It sends when you stop talking."); micWait(10000, false); }
+function listening(){
+  if (!mic.on || mic.live) return;
+  mic.live = true; micAsking(null);
+  talkSay("Listening…", "It sends when you stop talking."); micWait(10000, false);
+}
 function heard(said, guess){
   if (!mic.on) return;
-  mic.said = said.replace(/^\s+/, ""); mic.guess = guess;
-  $("chefInput").value = (mic.said + " " + guess).replace(/\s+/g, " ").trim();
-  $("chefInput").dispatchEvent(new Event("grow"));
-  if ($("chefInput").value) micWait(2200, true);
+  mic.said = said.replace(/^\s+/, "");
+  const text = (mic.said + " " + guess).replace(/\s+/g, " ").trim();
+  $("chefInput").value = text; $("chefInput").dispatchEvent(new Event("grow"));
+  $("talkWords").textContent = text; $("talkWords").scrollTop = $("talkWords").scrollHeight;
+  if (text) micWait(2200, true);
 }
 /* Must run straight from the tap: nothing awaited before start(). */
-function micTap(){
-  if (mic.on) return micStop(true);
-  if (chefBusy) return;
-  readStop();                                            // so it does not hear the Chef
-  const input = $("chefInput");
-  if (!mic.dict && mic.noSpeech){ micNote(KEYBOARD_MIC); input.focus(); return; }
-  Object.assign(mic, { on: true, live: false, send: false, guess: "", said: input.value.trim() ? input.value.trim() + " " : "" });
-  input.blur(); micPaint(); micNote("Starting the microphone…");
+function micStart(){
+  if (mic.on) return;
+  // Chrome may still be finding out whether it has Claude's dictation, which asks only once
+  if (!mic.checked && /Chrome\//.test(navigator.userAgent)){
+    talkSay("One moment…", "Getting the microphone ready.");
+    Promise.race([micChecked, new Promise(ok => setTimeout(ok, 3000))]).then(() => { mic.checked = true; if ($("talk").open) micStart(); });
+    return;
+  }
+  const typed = $("chefInput").value.trim();
+  Object.assign(mic, { on: true, live: false, send: false, said: typed ? typed + " " : "", at: Date.now() });
+  talkSay("Starting…", "If you're asked about the microphone, tap Allow.");
   if (mic.dict){ mic.dict.start().catch(e => setTimeout(() => micEnd((e && e.code) || "upstream_error"), 0)); return; }
   const rec = mic.rec = new Recognizer(), before = mic.said;
   let why = "stopped";
+  micAsking({ at: Date.now(), about: state.chefRecipeId });
   rec.interimResults = true; rec.lang = navigator.language || "en-US";
-  rec.onstart = listening;
+  rec.onstart = () => { if (mic.rec === rec) listening(); };
   rec.onresult = e => { if (mic.rec === rec) heard(before + Array.from(e.results, x => x[0].transcript.trim()).join(" "), ""); };
   rec.onerror = e => { why = /not-allowed|audio-capture/.test(e.error) ? "not_granted" : /no-speech|aborted/.test(e.error) ? "stopped" : "upstream_error"; };
   // it also ends by itself after a pause
@@ -1483,29 +1556,59 @@ function micStop(send){
   clearTimeout(mic.timer); mic.send = send; mic.halt = !send;
   if (mic.rec) mic.rec.stop(); else if (mic.dict) mic.dict.stop().catch(() => micEnd("upstream_error"));
 }
+/* Drop it now, and ignore anything that still arrives. */
+function micAbort(){
+  const rec = mic.rec, was = mic.on;
+  mic.on = mic.live = mic.auto = mic.halt = false; mic.rec = null; clearTimeout(mic.timer); micAsking(null);
+  if (rec) try{ rec.abort(); }catch(e){}
+  else if (was && mic.dict) mic.dict.stop().catch(() => {});
+}
 function micEnd(reason){
   if (!mic.on) return;
-  mic.on = mic.live = false; clearTimeout(mic.timer); micPaint(); micNote("");
+  const auto = mic.auto, asked = Date.now() - mic.at > 700; // a person needs longer than this to answer a question
+  mic.on = mic.live = mic.auto = false; clearTimeout(mic.timer);
   const text = $("chefInput").value.trim();
-  if (reason === "stopped"){
-    if (text && mic.send && state.view === "chef") $("chefForm").requestSubmit();
-    else if (!text && state.view === "chef") micNote("I didn't hear anything. Tap the microphone to try again.");
+  if (reason === "stopped" || reason === "viewer_stopped"){
+    if (text && (mic.send || reason === "viewer_stopped")){ $("talk").close(); $("chefForm").requestSubmit(); }
+    else talkSay("I didn't hear anything", "Tap the microphone to try again.");
   }
-  else if (reason === "not_granted" || reason === "unavailable"){
-    if (mic.dict) mic.dict = null; else mic.noSpeech = true;
-    if (reason === "not_granted") mic.noSpeech = true;
-    micNote("The microphone isn't available here. " + (mic.noSpeech ? KEYBOARD_MIC : "Tap it once more to try another way."));
+  else if (reason === "no_gesture" || (auto && reason === "not_granted")) talkSay("You're all set", "Tap the microphone and talk.");
+  else if (reason === "not_granted" && asked && !mic.dict){
+    // either they said no, or they said yes and the page is about to reload
+    talkSay("One moment…", "Getting the microphone ready.");
+    setTimeout(() => { if (!mic.on && $("talk").open) micOff(); }, 4000);
   }
-  else if (reason === "rate_limited" || reason === "upstream_error") micNote("The microphone stopped. Tap it to try again.");
+  else if (reason === "not_granted" || reason === "unavailable") micOff(reason);
+  else if (reason === "dismissed" || reason === "hidden") talkSay("Ready when you are", "Tap the microphone and talk.");
+  else talkSay("The microphone stopped", "Tap it to try again.");
+}
+function micOff(reason){
+  micAsking(null);
+  if (mic.dict && reason === "unavailable" && !mic.noSpeech){ mic.dict = null; talkSay("Let's try another way", "Tap the microphone and talk."); return; }
+  mic.dict = null; mic.noSpeech = true;
+  talkSay("The microphone is off here", "Tap it to use the one on your keyboard instead.");
+}
+/* After the reload: straight back into the talk space, listening if the browser lets it. */
+function micResume(kept){
+  const was = kept || store.get(RESUME_KEY, null);
+  store.set(RESUME_KEY, null);
+  if (!was || $("talk").open || Date.now() - was.at > 120000 || mic.noSpeech) return;
+  $("talk").showModal(); talkSay("You're all set", "Opening the microphone…");
+  Promise.race([storageReady, new Promise(ok => setTimeout(ok, 2500))]).then(() => {
+    if (!$("talk").open || mic.on) return;
+    openChef(byId(was.about)); mic.before = ""; mic.auto = true; micStart();
+  });
 }
 function wireMic(){
-  $("chefMic").onclick = micTap;
-  $("heroMic").onclick = () => { openChef(null); micTap(); };
-  // touching the text means the cook wants to edit it, so don't send it
-  $("chefInput").addEventListener("pointerdown", () => micStop(false));
-  $("chefInput").addEventListener("input", () => { micStop(false); micNote(""); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden && mic.rec) micStop(false); });
-  initMic();
+  $("chefMic").onclick = talkOpen;
+  $("heroMic").onclick = () => { openChef(null); talkOpen(); };
+  $("talkBtn").onclick = () => { if (mic.live) micStop(true); else if (!mic.dict && mic.noSpeech) useKeyboard(); else micStart(); };
+  $("talkType").onclick = () => { talkClose(); $("chefInput").focus(); };
+  $("talkCancel").onclick = () => { talkClose(); $("chefInput").value = mic.before; $("chefInput").dispatchEvent(new Event("grow")); };
+  $("talk").addEventListener("cancel", e => { e.preventDefault(); $("talkCancel").click(); });
+  $("chefInput").addEventListener("input", () => micNote(""));
+  document.addEventListener("visibilitychange", () => { if (document.hidden && mic.rec && mic.live){ micAbort(); talkSay("Ready when you are", "Tap the microphone and talk."); } });
+  micChecked = initMic();
 }
 
 function setChefRecipe(r){
@@ -1521,7 +1624,7 @@ function asks(box, list){
   box.querySelectorAll(".ask").forEach(b => { b.onclick = () => { go("chef"); sendChef(list[b.dataset.i][1]); }; });
 }
 function openChef(recipe, question){
-  if ((recipe ? recipe.id : null) !== state.chefRecipeId){ if (!chefBusy) chat = []; setChefRecipe(recipe); drawChat(); }
+  if ((recipe ? recipe.id : null) !== state.chefRecipeId){ stopChef(); chat = []; $("chefInput").value = ""; setChefRecipe(recipe); drawChat(); }
   go("chef");
   if (question) sendChef(question);
 }
@@ -1541,7 +1644,7 @@ function route(name){
   else state.view = "cookbook";
   document.body.className = document.body.className.replace(/\bv-\w+|\bchef-open\b/g, "").trim();
   document.body.classList.add("v-" + state.view);
-  if (state.view !== "chef"){ micStop(false); micNote(""); }
+  if (state.view !== "chef"){ talkClose(); micNote(""); }
   if (state.view === "chef") document.body.classList.add("chef-open");
   [["tabBook", state.view !== "chef"], ["tabChef", state.view === "chef"]].forEach(([id, on]) => on ? $(id).setAttribute("aria-current", "page") : $(id).removeAttribute("aria-current"));
   if (phone.matches && state.view !== "chef" && was !== state.view + state.currentId) scrollTo(0, state.view === "cookbook" ? listScroll : 0);
@@ -1622,7 +1725,7 @@ function renderRecipeHtml(r, into){
       ${r.source ? `<div class="r-note">${escapeHtml(r.source)}</div>` : ""}
       <div class="r-tools" style="margin-top:18px"><button type="button" class="btn ghost" id="editBtn">Edit recipe</button><button type="button" class="btn ghost" id="delBtn">Delete</button></div>
     </div>`;
-  into.querySelector("#recipeMic").onclick = () => { openChef(r); micTap(); };
+  into.querySelector("#recipeMic").onclick = () => { openChef(r); talkOpen(); };
   const q = s => into.querySelector(s), slider = q("#servingSlider");
   const setServings = v => {
     v = Math.max(1, Math.min(top, v));
@@ -1638,7 +1741,7 @@ function renderRecipeHtml(r, into){
     b.closest("li").classList.toggle("done", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "✓" : n+1;
   }; });
   q("#clearChecks").onclick = () => { delete checks[r.id]; saveChecks(); renderRecipeHtml(r, into); };
-  into.querySelectorAll(".ask-chef").forEach(b => { b.onclick = () => { const tip = b.nextElementSibling; tip.hidden = false; askChefStepTip(r, +b.dataset.s, tip); }; });
+  into.querySelectorAll(".ask-chef").forEach(b => { b.onclick = () => { const tip = b.nextElementSibling; tip.hidden = false; b.disabled = true; askChefStepTip(r, +b.dataset.s, tip).finally(() => { b.disabled = false; }); }; });
   q("#backBtn").onclick = () => go("cookbook");
   const ra = [["Walk me through it","Walk me through this recipe before I start: what to prep first, and the one step that matters most."],["Swap an ingredient","I'm missing an ingredient for this. Which ones can I swap, and with what?"],["Ask something else",""]];
   q("#recipeAsks").innerHTML = ra.map(a => `<button type="button" class="ask">${escapeHtml(a[0])}</button>`).join("");
@@ -1668,6 +1771,7 @@ function render(flip){
 function renderNav(){
   const at = state.filtered.findIndex(x => x.id === state.currentId);
   $("prevBtn").disabled = at <= 0; $("nextBtn").disabled = at < 0 || at >= state.filtered.length - 1;
+  $("randomBtn").disabled = !state.filtered.some(x => x.id !== state.currentId);
 }
 function step(d){
   const at = state.filtered.findIndex(r => r.id === state.currentId), next = state.filtered[at + d];
@@ -2071,7 +2175,7 @@ function showRuleSuggestion(rule){
   if (!rule || state.rules.some(r => r.text.toLowerCase() === rule.toLowerCase())){ box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
   box.innerHTML = `<span>Teach the Chef: ${escapeHtml(rule)}</span><button class='btn small ghost' type='button' id='saveSuggested'>Save as house rule</button>`;
-  $('saveSuggested').onclick = async () => { await addRule(rule); box.hidden = true; toast(`Saved to the Chef's house rules.`); };
+  $('saveSuggested').onclick = async () => { if (!(await addRule(rule))) return; box.hidden = true; toast(`Saved to the Chef's house rules.`); };
 }
 
 async function runImport(){
@@ -2157,8 +2261,9 @@ function wireImport(){
   $('addRuleBtn').addEventListener('click', async () => {
     const v = $('ruleInput').value;
     if (!v.trim()) return;
-    await addRule(v);
-    $('ruleInput').value = '';
+    const b = $('addRuleBtn'); b.disabled = true;
+    if (await addRule(v)) $('ruleInput').value = '';
+    b.disabled = false;
   });
   $('ruleInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('addRuleBtn').click(); } });
   document.querySelectorAll('#ruleExamples .chip').forEach(c => c.addEventListener('click', () => { $('ruleInput').value = c.textContent; $('ruleInput').focus(); }));
@@ -2173,7 +2278,7 @@ function wireControls(){
   $("tabBook").onclick = () => { if (state.view === "cookbook") scrollTo({ top: 0, behavior: "smooth" }); go("cookbook"); };
   $("tabChef").onclick = $("chefTop").onclick = () => openChef(state.view === "recipe" ? byId(state.currentId) : byId(state.chefRecipeId));
   $("chefClose").onclick = () => go(state.currentId || "cookbook");
-  $("chefNew").onclick = () => { if (chefBusy) return; readStop(); chat = []; setChefRecipe(null); drawChat(); };
+  $("chefNew").onclick = () => { stopChef(); readStop(); chat = []; $("chefInput").value = ""; setChefRecipe(null); drawChat(); };
   $("chefRules").onclick = openRules;
   $("heroForm").addEventListener("submit", e => { e.preventDefault(); const v = $("heroInput").value; $("heroInput").value = ""; $("heroInput").blur(); openChef(null, v); });
   asks($("heroAsks"), [["Pick dinner tonight","Help me pick dinner tonight from my cookbook."],["Teach me something","Teach me one useful cooking skill I can practice with a recipe in my cookbook."],["Rescue a dish","Something I'm cooking is going wrong. Ask me what's happening."]]);
@@ -2182,10 +2287,10 @@ function wireControls(){
   Object.entries(REFS).forEach(([id, rows]) => { $(id).innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join(""); });
   const input = $("chefInput"), grow = () => { input.style.height = "auto"; input.style.height = Math.min(130, input.scrollHeight + 2) + "px"; };
   input.addEventListener("grow", grow);
-  const send = () => { if (mic.on) return micStop(true); if (chefBusy) return; micNote(""); const v = input.value; input.value = ""; grow(); sendChef(v); };
+  const send = () => { micNote(""); const v = input.value; input.value = ""; grow(); if (phone.matches) input.blur(); sendChef(v); }; // blur: the keyboard makes way for the answer
   input.addEventListener("input", grow);
   input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } });
-  $("chefForm").addEventListener("submit", e => { e.preventDefault(); send(); });
+  $("chefForm").addEventListener("submit", e => { e.preventDefault(); if (chefJob && !input.value.trim()) stopChef(); else send(); });
 
   $("cancelModal").onclick = closeModal;
   $("saveRecipe").onclick = saveRecipeFromModal;
@@ -2194,6 +2299,7 @@ function wireControls(){
   $("prevBtn").onclick = () => step(-1); $("nextBtn").onclick = () => step(1);
   $("randomBtn").onclick = () => { const o = state.filtered.filter(r => r.id !== state.currentId); if (o.length) go(o[Math.floor(Math.random()*o.length)].id); };
   document.addEventListener("keydown", e => {
+    if ($("talk").open) return;
     if (e.key === "Escape"){ if (aloud.now){ readStop(); return; } e.preventDefault(); if ($("homeBg").classList.contains("open")) closeHome(); else if ($("rulesBg").classList.contains("open")) closeRules(); else if ($("modalBg").classList.contains("open")) closeModal(); else if (state.view === "chef") $("chefClose").click(); return; }
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || state.view === "chef" || document.querySelector(".modal-bg.open") || phone.matches) return;
     if (e.key === "ArrowRight") step(1);
@@ -2205,8 +2311,7 @@ function wireControls(){
   let away;
   addEventListener("focusin", e => { clearTimeout(away); if (types(e)) document.body.classList.add("typing"); else away = setTimeout(() => document.body.classList.remove("typing"), 250); });
   addEventListener("focusout", () => { clearTimeout(away); away = setTimeout(() => document.body.classList.remove("typing"), 250); });
-  $("chefSend").addEventListener("pointerdown", e => e.preventDefault());
-  $("chefSend").addEventListener("mousedown", e => e.preventDefault());
+  ["chefSend", "chefMic"].forEach(id => ["pointerdown", "mousedown"].forEach(ev => $(id).addEventListener(ev, e => e.preventDefault())));
   addEventListener("hashchange", () => route());
   phone.addEventListener("change", refresh);
 }
@@ -2236,11 +2341,12 @@ function keepWork(){
   const hot = window.claude && window.claude.hot;
   if (!hot) return;
   try{
-    hot.snapshot(() => ({ chat, about: state.chefRecipeId, draft: $("chefInput").value, open: $("modalBg").classList.contains("open"), form: !$("formStage").hidden, editing: state.editingId, vals: readForm(), paste: $("pasteText").value, hint: $("importHint").value }));
+    hot.snapshot(() => ({ talk: mic.asking, chat, about: state.chefRecipeId, draft: $("chefInput").value, open: $("modalBg").classList.contains("open"), form: !$("formStage").hidden, editing: state.editingId, vals: readForm(), paste: $("pasteText").value, hint: $("importHint").value }));
     hot.ready(d => {
       if (!d || !d.vals) return;
+      if (d.talk) micResume(d.talk);
       storageReady.then(() => {
-        chat = d.chat || []; setChefRecipe(byId(d.about)); drawChat(); $("chefInput").value = d.draft || "";
+        if (!chefJob){ chat = d.chat || []; setChefRecipe(byId(d.about)); drawChat(); if (!mic.on) $("chefInput").value = d.draft || ""; }
         if (!d.open) return;
         openModal(); $("pasteText").value = d.paste || ""; $("importHint").value = d.hint || ""; updateImportButton();
         if (d.form){ state.editingId = d.editing || null; $("backToImport").hidden = !!d.editing; showFormStage(Object.assign({}, d.vals, { steps: d.vals.steps.map(text => ({ text })), _edit: true }), true); if (d.editing) $("modalTitle").textContent = "Edit recipe"; }
@@ -2254,6 +2360,7 @@ wireControls(); wireImport(); wireHome(); wireMic(); wireAloud(); resetModal(); 
 const sampleInit = initSample();
 storageReady = initStorage();
 keepWork();
+micResume();
 
 })();
 </script>

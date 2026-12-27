@@ -23,5 +23,6 @@ Leave the database empty: the page offers the shared recipes ("Mitch's recipes")
 - Keep temperatures in `CHEF_TRAINING` and `REFS` matched to the USDA chart linked in the page.
 - The only recipes in this repository are the shared ones in `STARTER_RECIPES`. Everyone else's belong in their own database. An id in that list is what puts a recipe under `SHARED_NAME`.
 - The microphone's `start()` must run straight from a tap, with nothing awaited before it.
+- Allowing `speech` makes Claude reload the page. `RESUME_KEY` and the `talk` field in `keepWork` bring the person back to the talk space; keep both.
 - `icon.png` and `APP_ICON` in the page are the same picture; change both.
 - Check at 360px wide, at iPhone size and on desktop.
